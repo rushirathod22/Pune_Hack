@@ -44,6 +44,26 @@ flowchart LR
     API -->|"AI Chat & Camera Vision"| Gemini["Google Gemini API"]
 ```
 
+### Emergency Dispatch Flow
+
+```mermaid
+sequenceDiagram
+    participant U as User (2-Tap / 3-Tap / Shake)
+    participant W as saferoute-web / Mobile
+    participant B as FastAPI Orchestrator
+    participant T as Twilio (Voice + SMS + WhatsApp)
+    participant C as Trusted Contact
+
+    U->>W: Trigger Silent Alert
+    W->>B: POST /emergencies/trigger (GPS + Trigger Type)
+    B->>B: Generate SHA-256 Sharing Token
+    B->>T: Initiate Voice Call (Sathi AI Script)
+    B->>T: Auto-Send SMS + WhatsApp Live Location
+    T-->>C: Call + Google Maps Link
+    B-->>W: Return Token & Dispatch Status
+    C->>W: Open Live Dashboard via Token
+```
+
 ---
 
 ## Project Structure
