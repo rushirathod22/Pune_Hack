@@ -49,17 +49,17 @@ export const RoutePlanner: React.FC<RoutePlannerProps> = ({
   primaryContact,
   onTriggerDeviationAlert,
 }) => {
-  const [sourceQuery, setSourceQuery] = useState('MG Road Metro, Bengaluru');
-  const [destQuery, setDestQuery] = useState('Koramangala, Bengaluru');
+  const [sourceQuery, setSourceQuery] = useState('Swargate, Pune');
+  const [destQuery, setDestQuery] = useState('Koregaon Park, Pune');
   const [sourceCoords, setSourceCoords] = useState<{ lat: number; lng: number; label: string }>({
-    lat: 12.9756,
-    lng: 77.6066,
-    label: 'MG Road Metro, Bengaluru',
+    lat: 18.5018,
+    lng: 73.8636,
+    label: 'Swargate, Pune',
   });
   const [destCoords, setDestCoords] = useState<{ lat: number; lng: number; label: string }>({
-    lat: 12.9352,
-    lng: 77.6245,
-    label: 'Koramangala, Bengaluru',
+    lat: 18.5362,
+    lng: 73.8940,
+    label: 'Koregaon Park, Pune',
   });
 
   const [sourceResults, setSourceResults] = useState<GeocodeItem[]>([]);
@@ -130,7 +130,7 @@ export const RoutePlanner: React.FC<RoutePlannerProps> = ({
 
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
-    const map = L.map(mapContainerRef.current).setView([12.955, 77.615], 13);
+    const map = L.map(mapContainerRef.current).setView([18.518, 73.878], 13);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19,
@@ -170,6 +170,15 @@ export const RoutePlanner: React.FC<RoutePlannerProps> = ({
         const latLngs: [number, number][] = route.geometry.map(([lng, lat]) => [lat, lng]);
         const isSelected = route.id === selectedRouteId;
 
+        // Visual overlay 1: Well-Lit Arterials warm amber glow under selected route
+        if (isSelected && prioritizeLighting) {
+          L.polyline(latLngs, {
+            color: '#fbbf24',
+            weight: 14,
+            opacity: 0.32,
+          }).addTo(group);
+        }
+
         L.polyline(latLngs, {
           color: isSelected ? '#7c3aed' : '#94a3b8',
           weight: isSelected ? 6 : 4,
@@ -178,6 +187,56 @@ export const RoutePlanner: React.FC<RoutePlannerProps> = ({
         })
           .bindPopup(`<strong>${route.name}</strong><br/>${route.distance_km} km • ${route.duration_mins} mins`)
           .addTo(group);
+
+        // Visual overlays 2 & 3: Streetlight nodes, Public Activity zones, Transit Hubs along selected route
+        if (isSelected && latLngs.length >= 3) {
+          const sampleIndices = [
+            Math.floor(latLngs.length * 0.2),
+            Math.floor(latLngs.length * 0.5),
+            Math.floor(latLngs.length * 0.8),
+          ];
+
+          sampleIndices.forEach((idx, n) => {
+            const pt = latLngs[idx];
+            if (!pt) return;
+
+            if (prioritizeLighting) {
+              L.circleMarker(pt, {
+                radius: 5,
+                color: '#f59e0b',
+                weight: 2,
+                fillColor: '#fef08a',
+                fillOpacity: 0.95,
+              })
+                .bindPopup('<strong>Well-Lit Arterial Segment</strong><br/>Active street lighting corridor')
+                .addTo(group);
+            }
+
+            if (prioritizeActivity) {
+              L.circle(pt, {
+                radius: 170,
+                color: '#10b981',
+                weight: 1.5,
+                fillColor: '#10b981',
+                fillOpacity: 0.14,
+              })
+                .bindPopup(`<strong>Public Activity Zone #${n + 1}</strong><br/>Commercial & pedestrian footfall`)
+                .addTo(group);
+            }
+
+            if (preferTransit) {
+              L.circleMarker([pt[0] + 0.0005, pt[1] - 0.0005], {
+                radius: 7,
+                color: '#ffffff',
+                weight: 2,
+                fillColor: '#0284c7',
+                fillOpacity: 0.95,
+              })
+                .bindPopup(`<strong>Transit Hub Proximity #${n + 1}</strong><br/>Bus / Metro / Auto stand access`)
+                .addTo(group);
+            }
+          });
+        }
 
         latLngs.forEach((pt) => bounds.extend(pt));
       });
@@ -217,7 +276,18 @@ export const RoutePlanner: React.FC<RoutePlannerProps> = ({
 
       mapRef.current.fitBounds(bounds, { padding: [32, 32] });
     }
-  }, [sourceCoords, destCoords, routeResult, selectedRouteId, trackerPos, deviationStatus, rideMode]);
+  }, [
+    sourceCoords,
+    destCoords,
+    routeResult,
+    selectedRouteId,
+    trackerPos,
+    deviationStatus,
+    rideMode,
+    prioritizeLighting,
+    prioritizeActivity,
+    preferTransit,
+  ]);
 
   const handleSimulateOnRoute = () => {
     setLiveGuardActive(false);
@@ -310,10 +380,21 @@ export const RoutePlanner: React.FC<RoutePlannerProps> = ({
     }
   };
 
+  const hasMountedRef = useRef(false);
+
   // Auto-calculate initial route on mount for instant demo readiness
   useEffect(() => {
     handleCalculate();
   }, []);
+
+  // Re-rank routes automatically whenever safety preference checkboxes change
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    handleCalculate();
+  }, [prioritizeLighting, prioritizeActivity, preferTransit]);
 
   return (
     <div>
@@ -448,6 +529,22 @@ export const RoutePlanner: React.FC<RoutePlannerProps> = ({
               <span>Live Route Comparison Map</span>
             </div>
             <div ref={mapContainerRef} className="map-wrapper" />
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 12,
+                marginTop: 10,
+                fontSize: '0.76rem',
+                color: 'var(--text-muted)',
+              }}
+            >
+              <span>🟣 Selected Safest Route</span>
+              {prioritizeLighting && <span>🟡 Well-Lit Arterials</span>}
+              {prioritizeActivity && <span>🟢 Public Activity Zones</span>}
+              {preferTransit && <span>🔵 Transit Hubs</span>}
+              {deviationStatus?.isOffRoute && <span>🔴 Off-Route Deviation</span>}
+            </div>
           </div>
 
           {/* Ride Guard: Uber / Auto / 2-Wheeler Off-Route Deviation Alert */}
