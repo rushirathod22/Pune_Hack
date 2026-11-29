@@ -107,6 +107,7 @@ flowchart LR
 
 ```
 yolo/
+├── netlify.toml                # Netlify SPA & Base Directory Build Config (saferoute-web)
 ├── docs/                       # Architecture, Database Schema, API Specs, Security, ADRs, Progress
 ├── saferoute-backend/          # FastAPI Python Backend + Automated Pytest Suite (11/11 tests)
 ├── saferoute-web/              # React + TypeScript + Vite Trusted-Contact Web Dashboard
