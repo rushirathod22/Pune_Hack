@@ -12,25 +12,31 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useRealLocation } from '../hooks/useRealLocation';
 import type { DemoState, LngLatTuple } from '../types/map';
 
-const DARK_VECTOR_STYLE = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
-
-const DARK_RASTER_FALLBACK_STYLE: maplibregl.StyleSpecification = {
+const DARK_OSM_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
-    'carto-dark': {
+    'osm-tiles': {
       type: 'raster',
-      tiles: ['https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png'],
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
       tileSize: 256,
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      attribution: '&copy; OpenStreetMap contributors',
     },
   },
   layers: [
     {
-      id: 'carto-dark-layer',
+      id: 'osm-dark-layer',
       type: 'raster',
-      source: 'carto-dark',
+      source: 'osm-tiles',
       minzoom: 0,
       maxzoom: 19,
+      paint: {
+        // Transform standard OSM tiles into a deep midnight-blue cinematic dark map (no API key required)
+        'raster-saturation': -0.82,
+        'raster-brightness-min': 0.0,
+        'raster-brightness-max': 0.38,
+        'raster-contrast': 0.28,
+        'raster-hue-rotate': 195,
+      },
     },
   ],
 };
@@ -100,11 +106,11 @@ export const HeroMapBackground: React.FC = () => {
     try {
       map = new maplibregl.Map({
         container: containerRef.current,
-        style: DARK_VECTOR_STYLE,
+        style: DARK_OSM_STYLE,
         center: DEMO_JOURNEY_ROUTE.center,
         zoom: DEMO_JOURNEY_ROUTE.zoom,
-        pitch: 28,
-        bearing: -10,
+        pitch: 24,
+        bearing: -8,
         attributionControl: false,
         interactive: true,
       });
@@ -122,19 +128,6 @@ export const HeroMapBackground: React.FC = () => {
     };
     map.on('dragstart', handleUserInteract);
     map.on('zoomstart', handleUserInteract);
-
-    let fallbackAttempted = false;
-    map.on('error', () => {
-      if (!fallbackAttempted) {
-        fallbackAttempted = true;
-        try {
-          map.setStyle(DARK_RASTER_FALLBACK_STYLE);
-        } catch {
-          setMapFailed(true);
-          setDemoState('ERROR');
-        }
-      }
-    });
 
     const setupLayersAndAnimation = () => {
       if (map.getSource('demo-route')) return;
@@ -317,14 +310,14 @@ export const HeroMapBackground: React.FC = () => {
         />
       )}
 
-      {/* Readability Gradient Overlay (never blocks foreground, keeps map visible) */}
+      {/* Readability Gradient Overlay (light enough for map & cyan route to shine through) */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
           pointerEvents: 'none',
           background:
-            'linear-gradient(90deg, rgba(11,13,33,0.90) 0%, rgba(11,13,33,0.68) 48%, rgba(11,13,33,0.58) 100%), linear-gradient(180deg, rgba(11,13,33,0.55) 0%, rgba(11,13,33,0.18) 50%, rgba(11,13,33,0.94) 100%)',
+            'linear-gradient(90deg, rgba(11,13,33,0.72) 0%, rgba(11,13,33,0.28) 52%, rgba(11,13,33,0.22) 100%), linear-gradient(180deg, rgba(11,13,33,0.35) 0%, rgba(11,13,33,0.08) 50%, rgba(11,13,33,0.86) 100%)',
         }}
       />
 
