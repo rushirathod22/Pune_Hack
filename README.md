@@ -22,6 +22,10 @@
 - **Cosmic Calling UI (`AICallAndVisionPanel.tsx`)**: Displays the Sathi AI avatar (`sathi-avatar.jpg`) with an animated neon waveform while speaking the emergency script.
 - **Silent 1-Finger Camera Signal**: Uses Gemini Vision (`GEMINI_API_KEY`) to analyze live camera frames when the user cannot speak safely.
 
+### 4. Exact Pin Location Override & Preference-Ranked Routing
+- **Manual "Set Exact Pin" Bar**: Lets users bypass inaccurate desktop Wi-Fi geolocation by entering their exact street/landmark, updating the active emergency coordinates and AI spoken address.
+- **OSRM & Nominatim Routing**: Preference-ranked routes weighted by lighting, commercial activity, and transit hubs with India-scoped geocoding (`countrycodes=in`) and Pune landmark alias normalization (e.g., `swarget` → `Swargate`).
+
 ---
 
 ## Project Structure
