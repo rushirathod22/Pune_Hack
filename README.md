@@ -1,0 +1,72 @@
+# SafeRoute Sathi — AI-Powered Journey Safety Companion
+
+**SafeRoute Sathi** is a privacy-conscious, modular journey companion and emergency coordination system consisting of:
+1. **Mobile Application (`saferoute-mobile`)**: React Native / Expo Android-first client with contextual route planning, active journey monitoring, accelerometer shake gesture trigger, and emergency button fallback.
+2. **Backend Core (`saferoute-backend`)**: FastAPI Python service with a deterministic emergency orchestrator state machine, OSRM/Nominatim routing, Overpass nearby assistance discovery, cryptographic token sharing, WebSockets for WebRTC signaling, and a tool-scoped AI emergency communication agent.
+3. **Trusted-Contact Web Dashboard (`saferoute-web`)**: Responsive React + TypeScript + Vite portal featuring live Leaflet OpenStreetMap telemetry, browser speech AI voice/text interaction, escalation controls, and peer-to-peer WebRTC calling.
+
+---
+
+## Project Structure
+
+```
+yolo/
+├── docs/                       # Architecture, Database Schema, API Specs, Security, ADRs, Progress
+├── saferoute-backend/          # FastAPI Python Backend + Automated Pytest Suite
+├── saferoute-web/              # React + Vite Trusted-Contact Web Dashboard
+└── saferoute-mobile/           # Expo React Native TypeScript Mobile App
+```
+
+---
+
+## Quick Start & Local Demo
+
+### 1. Start the Backend API (Port 8000)
+```bash
+cd saferoute-backend
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+- Interactive Swagger API Docs: `http://localhost:8000/docs`
+- Automatically initializes a zero-setup local SQLite database (`saferoute.db`) with demo user (`Priya Sharma`) and seeded trusted contacts.
+
+### 2. Start the Trusted-Contact Web Dashboard (Port 5173)
+```bash
+cd saferoute-web
+npm install
+npm run dev
+```
+- Open `http://localhost:5173` in your browser.
+- Click **"Launch Live Demo Emergency"** to automatically trigger an emergency on the backend, generate a secure SHA-256 sharing token, render the live Leaflet map, query OpenStreetMap Overpass for nearby police stations/hospitals, and talk to **Sathi AI** using voice or text!
+
+### 3. Run the Mobile Application (Expo)
+```bash
+cd saferoute-mobile
+npm install
+npx expo start
+```
+- Scan the QR code with Expo Go on Android, or run on an Android Emulator.
+- *Note for Android Emulator:* Set `EXPO_PUBLIC_API_URL=http://10.0.2.2:8000/api/v1` so the emulator can reach your host `localhost:8000`.
+
+---
+
+## Running Automated Tests
+
+```bash
+cd saferoute-backend
+python -m pytest -v
+```
+Tests cover:
+- Deterministic emergency state machine (`TRIGGERED` → `DISPATCHING` → `ESCALATED` → `RESOLVED` / `CANCELLED`)
+- Cooldown trigger deduplication (30s window)
+- Cryptographic SHA-256 sharing tokens and access validation
+- Journey lifecycle and GPS location updates
+- Route calculation and deterministic preference ranking
+- Trusted contacts CRUD operations
+- AI Agent tool execution boundaries and unauthorized tool rejection
+
+---
+
+## Known Limitations & Free-Tier Compliance
+- **Outbound Telephony in India (+91):** Due to Twilio trial and telecom regulatory restrictions on Indian outbound caller IDs, outbound PSTN calls are demonstrated in clearly labeled simulation mode while live coordination runs via the Trusted-Contact Web Dashboard, Web Speech AI Agent, and WebRTC.
+- **Route Rankings:** Preference scores (lighting, public activity) are deterministic approximations based on OpenStreetMap road hierarchy and do not guarantee absolute personal safety.
+- **Emergency Services:** SafeRoute Sathi does not replace official emergency services (e.g., 112 / 911).
