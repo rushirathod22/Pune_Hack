@@ -29,14 +29,14 @@ import type { DemoState, LngLatTuple } from '../types/map';
 
 const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_KEY as string;
 
-// Dark cinematic Maptiler style — real vector tiles with building data
-const MAPTILER_DARK_STYLE = `https://api.maptiler.com/maps/dataviz-dark/style.json?key=${MAPTILER_KEY}`;
+// Dark cinematic Maptiler style — real vector tiles with building & street data
+const MAPTILER_DARK_STYLE = `https://api.maptiler.com/maps/streets-v2-dark/style.json?key=${MAPTILER_KEY}`;
 
-// Pune city center coordinates
-const PUNE_CENTER: LngLatTuple = [73.8567, 18.5204];
-const PUNE_ZOOM = 14.5;
-const PUNE_PITCH = 58;
-const PUNE_BEARING = -22;
+// Dense Pune urban corridor (Deccan / FC Road / Shivajinagar) along the demo route
+const PUNE_CENTER: LngLatTuple = [73.8465, 18.5185];
+const PUNE_ZOOM = 15.5;
+const PUNE_PITCH = 62;
+const PUNE_BEARING = -28;
 
 function createLocationMarkerElement(reducedMotion: boolean): HTMLDivElement {
   const wrapper = document.createElement('div');
@@ -118,16 +118,22 @@ export const HeroRealCity: React.FC = () => {
     mapRef.current = map;
     map.on('dragstart', handleUserInteract);
     map.on('zoomstart', handleUserInteract);
+    map.on('error', () => {
+      // Keep gradient fallback if tile server is unreachable
+    });
 
     const onLoad = () => {
       if (map.getSource('demo-route')) return;
 
-      /* ── 3D Buildings ───────────────────────────────────────────── */
-      // Maptiler's dataviz-dark style uses OpenMapTiles schema
-      // The building layer source is 'maptiler_planet' with source-layer 'building'
-      // We override/add fill-extrusion on top for a cinematic look
+      // Directional 3D lighting so building sides & rooftops have clear depth
+      map.setLight({
+        anchor: 'viewport',
+        color: '#93c5fd',
+        intensity: 0.8,
+        position: [1.5, 210, 35],
+      });
 
-      // Find first symbol layer to insert buildings below labels
+      /* ── 3D Buildings ───────────────────────────────────────────── */
       let firstSymbolId: string | undefined;
       for (const layer of map.getStyle().layers) {
         if (layer.type === 'symbol') {
@@ -144,22 +150,23 @@ export const HeroRealCity: React.FC = () => {
             source: 'maptiler_planet',
             'source-layer': 'building',
             type: 'fill-extrusion',
-            minzoom: 13,
+            minzoom: 12,
             paint: {
-              // Gradient by height — taller = more electric blue
+              // Luminous blue-cyan-indigo gradient by height
               'fill-extrusion-color': [
                 'interpolate',
                 ['linear'],
-                ['coalesce', ['get', 'render_height'], 10],
-                0,   '#1a2c5e',
-                15,  '#1e3a7a',
-                30,  '#243a8f',
-                60,  '#2a3dbf',
-                100, '#3151d4',
-                200, '#6366f1',
+                ['coalesce', ['get', 'render_height'], 12],
+                0,   '#1e3a8a',
+                15,  '#2563eb',
+                35,  '#3b82f6',
+                60,  '#38bdf8',
+                100, '#818cf8',
               ],
               'fill-extrusion-height': [
-                'coalesce', ['get', 'render_height'], 10,
+                'max',
+                ['*', ['coalesce', ['get', 'render_height'], 12], 1.7],
+                14,
               ],
               'fill-extrusion-base': [
                 'coalesce', ['get', 'render_min_height'], 0,
@@ -174,7 +181,7 @@ export const HeroRealCity: React.FC = () => {
       /* ── Route Overlay ──────────────────────────────────────────── */
       const initialCoords = reducedMotion
         ? DEMO_JOURNEY_ROUTE.coordinates
-        : DEMO_JOURNEY_ROUTE.coordinates.slice(0, 2);
+        : sliceRouteByProgress(DEMO_JOURNEY_ROUTE.coordinates, 0.45);
 
       map.addSource('demo-route', {
         type: 'geojson',
@@ -245,7 +252,7 @@ export const HeroRealCity: React.FC = () => {
 
       setDemoState('ROUTE_DRAWING');
 
-      let routeProgress = 0;
+      let routeProgress = 0.45;
       let moveProgress  = 0;
       let lastTime      = performance.now();
       let lastCameraEase = 0;
@@ -352,15 +359,15 @@ export const HeroRealCity: React.FC = () => {
         />
       )}
 
-      {/* Readability gradient — lighter so 3D city is visible */}
+      {/* Readability gradient — only scrim behind left text, clear 3D city on right */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
           pointerEvents: 'none',
           background:
-            'linear-gradient(90deg, rgba(11,13,33,0.65) 0%, rgba(11,13,33,0.18) 55%, rgba(11,13,33,0.05) 100%), ' +
-            'linear-gradient(180deg, rgba(11,13,33,0.35) 0%, rgba(11,13,33,0.00) 40%, rgba(11,13,33,0.80) 100%)',
+            'linear-gradient(90deg, rgba(11,13,33,0.78) 0%, rgba(11,13,33,0.44) 38%, rgba(11,13,33,0.0) 68%), ' +
+            'linear-gradient(180deg, rgba(11,13,33,0.28) 0%, rgba(11,13,33,0.00) 35%, rgba(11,13,33,0.68) 100%)',
         }}
       />
 

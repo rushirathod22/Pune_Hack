@@ -3,14 +3,11 @@ import {
   ShieldAlert,
   PhoneCall,
   AlertTriangle,
-  Hand,
   Route,
   UserCheck,
   Users,
-  CheckCircle2,
   ArrowRight,
   Bot,
-  MapPin,
   Building2,
   Lock,
   Sparkles,
@@ -30,7 +27,7 @@ interface SaaSLandingPageProps {
 }
 
 export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
-  primaryContact,
+  primaryContact: _primaryContact,
   loading,
   error,
   onLaunchDemo,
@@ -141,13 +138,9 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
             maxWidth: 1280,
             margin: '0 auto',
             padding: '64px 24px 72px',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-            gap: 36,
-            alignItems: 'center',
           }}
         >
-          <div style={{ pointerEvents: 'auto' }}>
+          <div style={{ pointerEvents: 'auto', maxWidth: 600 }}>
           <div
             style={{
               display: 'inline-flex',
@@ -264,143 +257,7 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
               Open Link
             </button>
           </form>
-        </div>
-
-        {/* Right Live Control Card */}
-        <div
-          style={{
-            pointerEvents: 'auto',
-            background: 'linear-gradient(160deg, rgba(19, 22, 51, 0.92) 0%, rgba(27, 30, 66, 0.92) 100%)',
-            backdropFilter: 'blur(12px)',
-            borderRadius: 20,
-            border: '1px solid rgba(168, 85, 247, 0.35)',
-            padding: 26,
-            boxShadow: '0 24px 48px rgba(0, 0, 0, 0.45)',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: 18,
-            }}
-          >
-            <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>Live Ecosystem Readiness</div>
-            <span className="status-badge resolved" style={{ fontSize: '0.78rem' }}>
-              <CheckCircle2 size={14} />
-              <span>System Active</span>
-            </span>
           </div>
-
-          <div style={{ display: 'grid', gap: 12 }}>
-            <div
-              onClick={() => onOpenTab('contacts')}
-              style={{
-                padding: 14,
-                borderRadius: 12,
-                background: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.09)',
-                cursor: 'pointer',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <div>
-                <div style={{ fontSize: '0.75rem', color: '#a5b4fc', fontWeight: 600 }}>
-                  PRIMARY EMERGENCY CALL NUMBER
-                </div>
-                <div style={{ fontWeight: 700, fontSize: '1rem', marginTop: 2 }}>
-                  {primaryContact?.name || 'Primary Emergency Contact'} •{' '}
-                  {primaryContact?.phone || '+91 9545696585'}
-                </div>
-              </div>
-              <span style={{ color: '#a855f7', fontSize: '0.82rem', fontWeight: 600 }}>Edit →</span>
-            </div>
-
-            <div
-              onClick={() => onLaunchDemo('SILENT_HAND_GESTURE')}
-              style={{
-                padding: 14,
-                borderRadius: 12,
-                background: 'rgba(124, 58, 237, 0.14)',
-                border: '1px solid rgba(168, 85, 247, 0.3)',
-                cursor: 'pointer',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <Hand size={20} color="#c084fc" />
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-                    Silent 1-Finger Camera Signal
-                  </div>
-                  <div style={{ fontSize: '0.8rem', color: '#cbd5e1' }}>
-                    Gemini Vision analyzes live frames &amp; Sathi speaks for you
-                  </div>
-                </div>
-              </div>
-              <ArrowRight size={16} color="#c084fc" />
-            </div>
-
-            <div
-              onClick={() => onOpenTab('routes')}
-              style={{
-                padding: 14,
-                borderRadius: 12,
-                background: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.09)',
-                cursor: 'pointer',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <MapPin size={20} color="#34d399" />
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-                    Source → Destination Route Predictor
-                  </div>
-                  <div style={{ fontSize: '0.8rem', color: '#cbd5e1' }}>
-                    Live OSRM polylines ranked by lighting &amp; public activity
-                  </div>
-                </div>
-              </div>
-              <ArrowRight size={16} color="#34d399" />
-            </div>
-
-            <div
-              onClick={() => onOpenTab('community')}
-              style={{
-                padding: 14,
-                borderRadius: 12,
-                background: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.09)',
-                cursor: 'pointer',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <Building2 size={20} color="#fbbf24" />
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>
-                    Community Reports &amp; Civic Hub
-                  </div>
-                  <div style={{ fontSize: '0.8rem', color: '#cbd5e1' }}>
-                    Anonymized hazard heatmaps &amp; institutional resolution metrics
-                  </div>
-                </div>
-              </div>
-              <ArrowRight size={16} color="#fbbf24" />
-            </div>
-          </div>
-        </div>
         </div>
       </section>
 
