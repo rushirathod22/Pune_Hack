@@ -29,8 +29,9 @@ import type { DemoState, LngLatTuple } from '../types/map';
 
 const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_KEY as string;
 
-// Dark cinematic Maptiler style — real vector tiles with building & street data
+// Dark & Light cinematic Maptiler styles — real vector tiles with building & street data
 const MAPTILER_DARK_STYLE = `https://api.maptiler.com/maps/streets-v2-dark/style.json?key=${MAPTILER_KEY}`;
+const MAPTILER_LIGHT_STYLE = `https://api.maptiler.com/maps/streets-v2/style.json?key=${MAPTILER_KEY}`;
 
 // Dense Pune urban corridor (Deccan / FC Road / Shivajinagar) along the demo route
 const PUNE_CENTER: LngLatTuple = [73.8445, 18.5192];
@@ -58,13 +59,20 @@ function createDestinationMarkerElement(): HTMLDivElement {
   return el;
 }
 
-export const HeroRealCity: React.FC = () => {
+interface HeroRealCityProps {
+  theme?: 'dark' | 'light';
+}
+
+export const HeroRealCity: React.FC<HeroRealCityProps> = ({ theme = 'dark' }) => {
+  const isLight = theme === 'light';
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const locMarkerRef = useRef<maplibregl.Marker | null>(null);
   const destMarkerRef = useRef<maplibregl.Marker | null>(null);
   const rafRef = useRef<number | null>(null);
   const bearingRef = useRef(PUNE_BEARING);
+  const themeRef = useRef<'dark' | 'light'>(theme);
+  const initialStyleSetRef = useRef(false);
 
   const [demoState, setDemoState] = useState<DemoState>('INITIALIZING');
   const [mapFailed, setMapFailed] = useState(false);
@@ -77,6 +85,17 @@ export const HeroRealCity: React.FC = () => {
 
   const reducedMotion = useReducedMotion();
   const { realLocation, requestLocation, stopLocation } = useRealLocation();
+
+  useEffect(() => {
+    themeRef.current = theme;
+    if (!initialStyleSetRef.current) {
+      initialStyleSetRef.current = true;
+      return;
+    }
+    if (mapRef.current) {
+      mapRef.current.setStyle(theme === 'light' ? MAPTILER_LIGHT_STYLE : MAPTILER_DARK_STYLE);
+    }
+  }, [theme]);
 
   useEffect(() => { demoStateRef.current = demoState; }, [demoState]);
   useEffect(() => { followModeRef.current = followMode; }, [followMode]);
@@ -101,7 +120,7 @@ export const HeroRealCity: React.FC = () => {
     try {
       map = new maplibregl.Map({
         container: containerRef.current,
-        style: MAPTILER_DARK_STYLE,
+        style: themeRef.current === 'light' ? MAPTILER_LIGHT_STYLE : MAPTILER_DARK_STYLE,
         center: PUNE_CENTER,
         zoom: PUNE_ZOOM,
         pitch: PUNE_PITCH,
@@ -125,12 +144,13 @@ export const HeroRealCity: React.FC = () => {
 
     const onLoad = () => {
       if (map.getSource('demo-route')) return;
+      const lightMode = themeRef.current === 'light';
 
-      // Directional 3D moonlight so building facades & rooftops have crisp architectural depth
+      // Directional 3D lighting so building facades & rooftops have crisp architectural depth
       map.setLight({
         anchor: 'viewport',
-        color: '#60a5fa',
-        intensity: 0.72,
+        color: lightMode ? '#ffffff' : '#60a5fa',
+        intensity: lightMode ? 0.6 : 0.72,
         position: [1.4, 195, 42],
       });
 
@@ -172,18 +192,30 @@ export const HeroRealCity: React.FC = () => {
             type: 'fill-extrusion',
             minzoom: 12,
             paint: {
-              // Realistic dark architectural slate/navy tones — lets the cyan route glow!
-              'fill-extrusion-color': [
-                'interpolate',
-                ['linear'],
-                ['coalesce', ['get', 'render_height'], 10],
-                0,   '#0f172a',
-                12,  '#16223b',
-                25,  '#1e293b',
-                45,  '#1e3a5f',
-                80,  '#264b7a',
-                130, '#315d96',
-              ],
+              // Dark mode: slate/navy architectural tones; Light mode: clean silver-blue architectural tones
+              'fill-extrusion-color': lightMode
+                ? [
+                    'interpolate',
+                    ['linear'],
+                    ['coalesce', ['get', 'render_height'], 10],
+                    0,   '#e2e8f0',
+                    12,  '#cbd5e1',
+                    25,  '#94a3b8',
+                    45,  '#64748b',
+                    80,  '#475569',
+                    130, '#334155',
+                  ]
+                : [
+                    'interpolate',
+                    ['linear'],
+                    ['coalesce', ['get', 'render_height'], 10],
+                    0,   '#0f172a',
+                    12,  '#16223b',
+                    25,  '#1e293b',
+                    45,  '#1e3a5f',
+                    80,  '#264b7a',
+                    130, '#315d96',
+                  ],
               // Natural varied skyline heights (low-rise + tall towers)
               'fill-extrusion-height': [
                 '*',
@@ -194,7 +226,7 @@ export const HeroRealCity: React.FC = () => {
                 'coalesce', ['get', 'render_min_height'], 0,
               ],
               'fill-extrusion-vertical-gradient': true,
-              'fill-extrusion-opacity': 0.96,
+              'fill-extrusion-opacity': lightMode ? 0.9 : 0.96,
             },
           },
           firstSymbolId
@@ -222,9 +254,9 @@ export const HeroRealCity: React.FC = () => {
         source: 'demo-route',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-color': '#38bdf8',
+          'line-color': lightMode ? '#2563eb' : '#38bdf8',
           'line-width': 22,
-          'line-opacity': 0.28,
+          'line-opacity': lightMode ? 0.24 : 0.28,
           'line-blur': 10,
         },
       });
@@ -236,9 +268,9 @@ export const HeroRealCity: React.FC = () => {
         source: 'demo-route',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-color': '#7dd3fc',
+          'line-color': lightMode ? '#0284c7' : '#7dd3fc',
           'line-width': 10,
-          'line-opacity': 0.65,
+          'line-opacity': lightMode ? 0.72 : 0.65,
           'line-blur': 2.5,
         },
       });
@@ -250,28 +282,34 @@ export const HeroRealCity: React.FC = () => {
         source: 'demo-route',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-color': '#e0f7ff',
+          'line-color': lightMode ? '#38bdf8' : '#e0f7ff',
           'line-width': 4,
           'line-opacity': 1,
         },
       });
 
       /* ── Markers ────────────────────────────────────────────────── */
-      const destCoord = DEMO_JOURNEY_ROUTE.coordinates[DEMO_JOURNEY_ROUTE.coordinates.length - 1];
-      destMarkerRef.current = new maplibregl.Marker({ element: createDestinationMarkerElement() })
-        .setLngLat(destCoord)
-        .addTo(map);
+      if (!destMarkerRef.current) {
+        const destCoord = DEMO_JOURNEY_ROUTE.coordinates[DEMO_JOURNEY_ROUTE.coordinates.length - 1];
+        destMarkerRef.current = new maplibregl.Marker({ element: createDestinationMarkerElement() })
+          .setLngLat(destCoord)
+          .addTo(map);
+      }
 
-      const startCoord = DEMO_JOURNEY_ROUTE.coordinates[0];
-      currentVisualPosRef.current = startCoord;
-      locMarkerRef.current = new maplibregl.Marker({ element: createLocationMarkerElement(reducedMotion) })
-        .setLngLat(startCoord)
-        .addTo(map);
+      if (!locMarkerRef.current) {
+        const startCoord = DEMO_JOURNEY_ROUTE.coordinates[0];
+        currentVisualPosRef.current = startCoord;
+        locMarkerRef.current = new maplibregl.Marker({ element: createLocationMarkerElement(reducedMotion) })
+          .setLngLat(startCoord)
+          .addTo(map);
+      }
 
       if (reducedMotion) {
         setDemoState('COMPLETED');
         return;
       }
+
+      if (rafRef.current !== null) return;
 
       setDemoState('ROUTE_DRAWING');
 
@@ -375,7 +413,9 @@ export const HeroRealCity: React.FC = () => {
         inset: 0,
         zIndex: 0,
         overflow: 'hidden',
-        background: 'linear-gradient(160deg, #0b0d21 0%, #131633 55%, #1b1e42 100%)',
+        background: isLight
+          ? 'linear-gradient(160deg, #f8fafc 0%, #e2e8f0 55%, #cbd5e1 100%)'
+          : 'linear-gradient(160deg, #0b0d21 0%, #131633 55%, #1b1e42 100%)',
       }}
     >
       {/* MapLibre Canvas — real 3D Pune */}
@@ -392,9 +432,11 @@ export const HeroRealCity: React.FC = () => {
           position: 'absolute',
           inset: 0,
           pointerEvents: 'none',
-          background:
-            'linear-gradient(90deg, rgba(11,13,33,0.78) 0%, rgba(11,13,33,0.44) 38%, rgba(11,13,33,0.0) 68%), ' +
-            'linear-gradient(180deg, rgba(11,13,33,0.28) 0%, rgba(11,13,33,0.00) 35%, rgba(11,13,33,0.68) 100%)',
+          background: isLight
+            ? 'linear-gradient(90deg, rgba(248,250,252,0.88) 0%, rgba(248,250,252,0.58) 40%, rgba(248,250,252,0.0) 70%), ' +
+              'linear-gradient(180deg, rgba(248,250,252,0.30) 0%, rgba(248,250,252,0.00) 35%, rgba(248,250,252,0.75) 100%)'
+            : 'linear-gradient(90deg, rgba(11,13,33,0.78) 0%, rgba(11,13,33,0.44) 38%, rgba(11,13,33,0.0) 68%), ' +
+              'linear-gradient(180deg, rgba(11,13,33,0.28) 0%, rgba(11,13,33,0.00) 35%, rgba(11,13,33,0.68) 100%)',
         }}
       />
 
@@ -409,20 +451,20 @@ export const HeroRealCity: React.FC = () => {
           alignItems: 'center',
           gap: 8,
           flexWrap: 'wrap',
-          background: 'rgba(15, 23, 42, 0.82)',
+          background: isLight ? 'rgba(255, 255, 255, 0.88)' : 'rgba(15, 23, 42, 0.82)',
           backdropFilter: 'blur(8px)',
-          border: '1px solid rgba(148, 163, 184, 0.25)',
+          border: isLight ? '1px solid rgba(15, 23, 42, 0.14)' : '1px solid rgba(148, 163, 184, 0.25)',
           borderRadius: 999,
           padding: '6px 12px',
           fontSize: '0.74rem',
-          color: '#cbd5e1',
+          color: isLight ? '#1e293b' : '#cbd5e1',
         }}
       >
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 600 }}>
           <span
             style={{
               width: 8, height: 8, borderRadius: '50%',
-              background: isRealGpsActive ? '#10b981' : '#38bdf8',
+              background: isRealGpsActive ? '#10b981' : isLight ? '#0284c7' : '#38bdf8',
             }}
           />
           {isRealGpsActive
@@ -439,7 +481,9 @@ export const HeroRealCity: React.FC = () => {
             type="button"
             onClick={handleTogglePause}
             style={{
-              background: 'rgba(255,255,255,0.08)', border: 'none', color: '#f8fafc',
+              background: isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)',
+              border: 'none',
+              color: isLight ? '#0f172a' : '#f8fafc',
               borderRadius: 999, padding: '3px 8px', cursor: 'pointer',
               display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.72rem',
             }}
@@ -454,7 +498,9 @@ export const HeroRealCity: React.FC = () => {
           type="button"
           onClick={handleRecenter}
           style={{
-            background: 'rgba(255,255,255,0.08)', border: 'none', color: '#f8fafc',
+            background: isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)',
+            border: 'none',
+            color: isLight ? '#0f172a' : '#f8fafc',
             borderRadius: 999, padding: '3px 8px', cursor: 'pointer',
             display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.72rem',
           }}
@@ -468,9 +514,14 @@ export const HeroRealCity: React.FC = () => {
           type="button"
           onClick={isRealGpsActive ? stopLocation : requestLocation}
           style={{
-            background: isRealGpsActive ? 'rgba(16,185,129,0.25)' : 'rgba(56,189,248,0.2)',
-            border: `1px solid ${isRealGpsActive ? '#10b981' : '#38bdf8'}`,
-            color: '#f8fafc', borderRadius: 999, padding: '3px 10px', cursor: 'pointer',
+            background: isRealGpsActive
+              ? 'rgba(16,185,129,0.2)'
+              : isLight
+              ? 'rgba(2,132,199,0.14)'
+              : 'rgba(56,189,248,0.2)',
+            border: `1px solid ${isRealGpsActive ? '#10b981' : isLight ? '#0284c7' : '#38bdf8'}`,
+            color: isLight ? '#0f172a' : '#f8fafc',
+            borderRadius: 999, padding: '3px 10px', cursor: 'pointer',
             display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.72rem', fontWeight: 600,
           }}
         >
@@ -483,7 +534,8 @@ export const HeroRealCity: React.FC = () => {
       <div
         style={{
           position: 'absolute', bottom: 16, left: 16, zIndex: 20,
-          fontSize: '0.65rem', color: 'rgba(148,163,184,0.5)',
+          fontSize: '0.65rem',
+          color: isLight ? 'rgba(15,23,42,0.55)' : 'rgba(148,163,184,0.5)',
           fontStyle: 'italic', pointerEvents: 'none',
         }}
       >

@@ -11,6 +11,8 @@ import {
   Building2,
   Lock,
   Sparkles,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import type { TrustedContact } from '../types';
 import { HeroRealCity } from '../features/landing/components/HeroRealCity';
@@ -35,6 +37,27 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
   onOpenToken,
 }) => {
   const [tokenInput, setTokenInput] = useState('');
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('sathi_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  const isLight = theme === 'light';
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem('sathi_theme', next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const handleTokenSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,16 +67,23 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0b0d21', color: '#f8fafc' }}>
+    <div
+      style={{
+        minHeight: '100vh',
+        background: isLight ? '#f8fafc' : '#0b0d21',
+        color: isLight ? '#0f172a' : '#f8fafc',
+        transition: 'background 0.25s ease, color 0.25s ease',
+      }}
+    >
       {/* Sticky Top SaaS Navbar */}
       <nav
         style={{
           position: 'sticky',
           top: 0,
           zIndex: 50,
-          background: 'rgba(11, 13, 33, 0.88)',
+          background: isLight ? 'rgba(248, 250, 252, 0.9)' : 'rgba(11, 13, 33, 0.88)',
           backdropFilter: 'blur(12px)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.08)',
         }}
       >
         <div
@@ -76,7 +106,7 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
               <div style={{ fontWeight: 800, fontSize: '1.1rem', letterSpacing: '-0.01em' }}>
                 SafeRoute Sathi
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#a5b4fc' }}>
+              <div style={{ fontSize: '0.72rem', color: isLight ? '#6366f1' : '#a5b4fc' }}>
                 Safer Journeys, Stronger Communities
               </div>
             </div>
@@ -84,8 +114,25 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <button
+              type="button"
+              onClick={toggleTheme}
               className="btn btn-outline"
-              style={{ color: '#e2e8f0', borderColor: 'rgba(255,255,255,0.16)' }}
+              style={{
+                color: isLight ? '#0f172a' : '#e2e8f0',
+                borderColor: isLight ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.16)',
+                background: isLight ? 'rgba(15,23,42,0.04)' : 'transparent',
+              }}
+              title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+            >
+              {isLight ? <Moon size={15} /> : <Sun size={15} />}
+              <span>{isLight ? 'Dark' : 'Light'}</span>
+            </button>
+            <button
+              className="btn btn-outline"
+              style={{
+                color: isLight ? '#0f172a' : '#e2e8f0',
+                borderColor: isLight ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.16)',
+              }}
               onClick={() => onOpenTab('routes')}
             >
               <Route size={15} />
@@ -93,7 +140,10 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
             </button>
             <button
               className="btn btn-outline"
-              style={{ color: '#e2e8f0', borderColor: 'rgba(255,255,255,0.16)' }}
+              style={{
+                color: isLight ? '#0f172a' : '#e2e8f0',
+                borderColor: isLight ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.16)',
+              }}
               onClick={() => onOpenTab('contacts')}
             >
               <UserCheck size={15} />
@@ -101,7 +151,10 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
             </button>
             <button
               className="btn btn-outline"
-              style={{ color: '#e2e8f0', borderColor: 'rgba(255,255,255,0.16)' }}
+              style={{
+                color: isLight ? '#0f172a' : '#e2e8f0',
+                borderColor: isLight ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.16)',
+              }}
               onClick={() => onOpenTab('community')}
             >
               <Users size={15} />
@@ -119,16 +172,16 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
         </div>
       </nav>
 
-      {/* Hero Section with Full-Bleed Animated MapLibre Background */}
+      {/* Hero Section with Full-Bleed Animated 3D City Background */}
       <section
         style={{
           position: 'relative',
           minHeight: 680,
           overflow: 'hidden',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          borderBottom: isLight ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(255, 255, 255, 0.08)',
         }}
       >
-        <HeroRealCity />
+        <HeroRealCity theme={theme} />
 
         <div
           style={{
@@ -148,9 +201,9 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
               gap: 8,
               padding: '6px 14px',
               borderRadius: 999,
-              background: 'rgba(124, 58, 237, 0.18)',
-              border: '1px solid rgba(168, 85, 247, 0.4)',
-              color: '#ddd6fe',
+              background: isLight ? 'rgba(124, 58, 237, 0.1)' : 'rgba(124, 58, 237, 0.18)',
+              border: isLight ? '1px solid rgba(124, 58, 237, 0.3)' : '1px solid rgba(168, 85, 247, 0.4)',
+              color: isLight ? '#6d28d9' : '#ddd6fe',
               fontSize: '0.8rem',
               fontWeight: 600,
               marginBottom: 18,
@@ -181,7 +234,7 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
             </span>
           </h1>
 
-          <p style={{ color: '#cbd5e1', fontSize: '1.05rem', lineHeight: 1.65, marginBottom: 26 }}>
+          <p style={{ color: isLight ? '#334155' : '#cbd5e1', fontSize: '1.05rem', lineHeight: 1.65, marginBottom: 26 }}>
             SafeRoute Sathi combines preference-ranked OpenStreetMap routing, discreet shake &amp;
             2-tap/3-tap silent triggers, live GPS sharing, and a tool-scoped AI calling agent that
             speaks to your emergency contacts and analyzes camera context on your behalf.
@@ -229,8 +282,9 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
               style={{
                 padding: '14px 20px',
                 fontSize: '0.95rem',
-                color: '#e2e8f0',
-                borderColor: 'rgba(255,255,255,0.2)',
+                color: isLight ? '#0f172a' : '#e2e8f0',
+                borderColor: isLight ? 'rgba(15,23,42,0.22)' : 'rgba(255,255,255,0.2)',
+                background: isLight ? 'rgba(255,255,255,0.75)' : 'transparent',
               }}
               onClick={() => onOpenTab('routes')}
             >
@@ -245,9 +299,9 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
               type="text"
               className="chat-input"
               style={{
-                background: 'rgba(255,255,255,0.06)',
-                borderColor: 'rgba(255,255,255,0.16)',
-                color: '#ffffff',
+                background: isLight ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.06)',
+                borderColor: isLight ? 'rgba(15,23,42,0.18)' : 'rgba(255,255,255,0.16)',
+                color: isLight ? '#0f172a' : '#ffffff',
               }}
               placeholder="Have a trusted-contact sharing token? Paste here..."
               value={tokenInput}
@@ -267,7 +321,7 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
           <h2 style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: 8 }}>
             Complete Journey Safety Ecosystem
           </h2>
-          <p style={{ color: '#94a3b8', fontSize: '0.98rem' }}>
+          <p style={{ color: isLight ? '#475569' : '#94a3b8', fontSize: '0.98rem' }}>
             Every module below is live and interactive — click any card to launch it directly.
           </p>
         </div>
@@ -313,8 +367,8 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
               key={idx}
               onClick={item.onClick}
               style={{
-                background: '#131633',
-                border: '1px solid rgba(255,255,255,0.08)',
+                background: isLight ? '#ffffff' : '#131633',
+                border: isLight ? '1px solid rgba(15,23,42,0.1)' : '1px solid rgba(255,255,255,0.08)',
                 borderRadius: 16,
                 padding: 24,
                 cursor: 'pointer',
@@ -322,6 +376,7 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 gap: 14,
+                boxShadow: isLight ? '0 4px 16px rgba(15,23,42,0.05)' : 'none',
               }}
             >
               <div>
@@ -330,7 +385,7 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
                     width: 44,
                     height: 44,
                     borderRadius: 10,
-                    background: 'rgba(255,255,255,0.06)',
+                    background: isLight ? 'rgba(99,102,241,0.08)' : 'rgba(255,255,255,0.06)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -340,9 +395,9 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
                   {item.icon}
                 </div>
                 <h3 style={{ fontSize: '1.08rem', fontWeight: 700, marginBottom: 8 }}>{item.title}</h3>
-                <p style={{ fontSize: '0.88rem', color: '#94a3b8', lineHeight: 1.55 }}>{item.desc}</p>
+                <p style={{ fontSize: '0.88rem', color: isLight ? '#475569' : '#94a3b8', lineHeight: 1.55 }}>{item.desc}</p>
               </div>
-              <div style={{ color: '#c084fc', fontSize: '0.85rem', fontWeight: 600 }}>
+              <div style={{ color: isLight ? '#7c3aed' : '#c084fc', fontSize: '0.85rem', fontWeight: 600 }}>
                 {item.action} →
               </div>
             </div>
@@ -360,9 +415,11 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
       >
         <div
           style={{
-            background: 'linear-gradient(135deg, #131633 0%, #1e1b4b 100%)',
+            background: isLight
+              ? 'linear-gradient(135deg, #ffffff 0%, #eef2ff 100%)'
+              : 'linear-gradient(135deg, #131633 0%, #1e1b4b 100%)',
             borderRadius: 20,
-            border: '1px solid rgba(168, 85, 247, 0.25)',
+            border: isLight ? '1px solid rgba(99, 102, 241, 0.2)' : '1px solid rgba(168, 85, 247, 0.25)',
             padding: 32,
           }}
         >
@@ -370,7 +427,7 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
             <h2 style={{ fontSize: '1.65rem', fontWeight: 800, marginBottom: 6 }}>
               Sustainability Model: Free for Individuals, SaaS for Institutions
             </h2>
-            <p style={{ color: '#cbd5e1', fontSize: '0.92rem' }}>
+            <p style={{ color: isLight ? '#475569' : '#cbd5e1', fontSize: '0.92rem' }}>
               Core personal safety remains free forever. Campuses, employers, and civic bodies subscribe for anonymized infrastructure analytics.
             </p>
           </div>
@@ -384,15 +441,15 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
           >
             <div
               style={{
-                background: 'rgba(255,255,255,0.04)',
+                background: isLight ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.04)',
                 borderRadius: 14,
                 padding: 22,
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: isLight ? '1px solid rgba(15,23,42,0.1)' : '1px solid rgba(255,255,255,0.08)',
               }}
             >
-              <div style={{ color: '#34d399', fontWeight: 700, fontSize: '0.82rem' }}>INDIVIDUAL</div>
+              <div style={{ color: isLight ? '#059669' : '#34d399', fontWeight: 700, fontSize: '0.82rem' }}>INDIVIDUAL</div>
               <div style={{ fontSize: '1.6rem', fontWeight: 800, margin: '6px 0 12px' }}>₹0 / Free</div>
-              <p style={{ fontSize: '0.86rem', color: '#cbd5e1', lineHeight: 1.6 }}>
+              <p style={{ fontSize: '0.86rem', color: isLight ? '#334155' : '#cbd5e1', lineHeight: 1.6 }}>
                 • Contextual route planning<br />
                 • Shake, 2-Tap &amp; 3-Tap discreet triggers<br />
                 • Trusted-contact web dashboard &amp; WebRTC<br />
@@ -402,19 +459,19 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
 
             <div
               style={{
-                background: 'rgba(124, 58, 237, 0.16)',
+                background: isLight ? 'rgba(124, 58, 237, 0.08)' : 'rgba(124, 58, 237, 0.16)',
                 borderRadius: 14,
                 padding: 22,
                 border: '1px solid rgba(168, 85, 247, 0.5)',
               }}
             >
-              <div style={{ color: '#c084fc', fontWeight: 700, fontSize: '0.82rem' }}>
+              <div style={{ color: isLight ? '#7c3aed' : '#c084fc', fontWeight: 700, fontSize: '0.82rem' }}>
                 CAMPUS &amp; WORKPLACE SAAS
               </div>
               <div style={{ fontSize: '1.6rem', fontWeight: 800, margin: '6px 0 12px' }}>
                 Institutional Tier
               </div>
-              <p style={{ fontSize: '0.86rem', color: '#e2e8f0', lineHeight: 1.6, marginBottom: 14 }}>
+              <p style={{ fontSize: '0.86rem', color: isLight ? '#1e293b' : '#e2e8f0', lineHeight: 1.6, marginBottom: 14 }}>
                 • Anonymized repeat-hazard analytics<br />
                 • Streetlight &amp; footpath resolution tracking<br />
                 • Zero user PII exposed to administrators
@@ -426,19 +483,19 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
 
             <div
               style={{
-                background: 'rgba(255,255,255,0.04)',
+                background: isLight ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.04)',
                 borderRadius: 14,
                 padding: 22,
-                border: '1px solid rgba(255,255,255,0.08)',
+                border: isLight ? '1px solid rgba(15,23,42,0.1)' : '1px solid rgba(255,255,255,0.08)',
               }}
             >
-              <div style={{ color: '#38bdf8', fontWeight: 700, fontSize: '0.82rem' }}>
+              <div style={{ color: isLight ? '#0284c7' : '#38bdf8', fontWeight: 700, fontSize: '0.82rem' }}>
                 CIVIC &amp; TRANSIT PARTNERS
               </div>
               <div style={{ fontSize: '1.6rem', fontWeight: 800, margin: '6px 0 12px' }}>
                 City API
               </div>
-              <p style={{ fontSize: '0.86rem', color: '#cbd5e1', lineHeight: 1.6 }}>
+              <p style={{ fontSize: '0.86rem', color: isLight ? '#334155' : '#cbd5e1', lineHeight: 1.6 }}>
                 • Verified incident resolution SLAs<br />
                 • OpenStreetMap &amp; Overpass facility sync<br />
                 • Low-bandwidth &amp; multilingual support
