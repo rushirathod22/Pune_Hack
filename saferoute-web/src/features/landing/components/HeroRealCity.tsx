@@ -33,10 +33,10 @@ const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_KEY as string;
 const MAPTILER_DARK_STYLE = `https://api.maptiler.com/maps/streets-v2-dark/style.json?key=${MAPTILER_KEY}`;
 
 // Dense Pune urban corridor (Deccan / FC Road / Shivajinagar) along the demo route
-const PUNE_CENTER: LngLatTuple = [73.8465, 18.5185];
-const PUNE_ZOOM = 15.5;
-const PUNE_PITCH = 62;
-const PUNE_BEARING = -28;
+const PUNE_CENTER: LngLatTuple = [73.8445, 18.5192];
+const PUNE_ZOOM = 15.8;
+const PUNE_PITCH = 66;
+const PUNE_BEARING = -32;
 
 function createLocationMarkerElement(reducedMotion: boolean): HTMLDivElement {
   const wrapper = document.createElement('div');
@@ -124,27 +124,45 @@ export const HeroRealCity: React.FC = () => {
     });
 
     const onLoad = () => {
-      console.log('MapLibre loaded, adding 3D buildings & route');
       if (map.getSource('demo-route')) return;
 
-      // Directional 3D lighting so building sides & rooftops have clear depth
+      // Directional 3D moonlight so building facades & rooftops have crisp architectural depth
       map.setLight({
         anchor: 'viewport',
-        color: '#93c5fd',
-        intensity: 0.8,
-        position: [1.5, 210, 35],
+        color: '#60a5fa',
+        intensity: 0.72,
+        position: [1.4, 195, 42],
       });
 
-      /* ── 3D Buildings ───────────────────────────────────────────── */
+      /* ── Clean Cinematic City (declutter noisy POI icons & labels) ── */
+      const styleLayers = map.getStyle().layers || [];
       let firstSymbolId: string | undefined;
-      for (const layer of map.getStyle().layers) {
+      for (const layer of styleLayers) {
         if (layer.type === 'symbol') {
-          firstSymbolId = layer.id;
-          break;
+          if (!firstSymbolId) firstSymbolId = layer.id;
+          // Hide dense clinic/shop/transit POI icons & labels for a clean 3D architectural look
+          if (
+            layer.id.toLowerCase().includes('poi') ||
+            layer.id.toLowerCase().includes('label') ||
+            layer.id.toLowerCase().includes('place')
+          ) {
+            try {
+              map.setLayoutProperty(layer.id, 'visibility', 'none');
+            } catch {
+              // ignore non-toggleable layers
+            }
+          }
+        } else if (layer.id === 'Building 3D' || layer.id === 'Building') {
+          // Hide default flat/dim building layers so our custom architectural extrusion shines
+          try {
+            map.setLayoutProperty(layer.id, 'visibility', 'none');
+          } catch {
+            // ignore
+          }
         }
       }
 
-      // Add dramatic 3D building extrusions
+      // Realistic architectural 3D building extrusions with vertical gradient & height variation
       if (!map.getLayer('3d-buildings')) {
         map.addLayer(
           {
@@ -154,26 +172,29 @@ export const HeroRealCity: React.FC = () => {
             type: 'fill-extrusion',
             minzoom: 12,
             paint: {
-              // Luminous blue-cyan-indigo gradient by height
+              // Realistic dark architectural slate/navy tones — lets the cyan route glow!
               'fill-extrusion-color': [
                 'interpolate',
                 ['linear'],
-                ['coalesce', ['get', 'render_height'], 12],
-                0,   '#1e3a8a',
-                15,  '#2563eb',
-                35,  '#3b82f6',
-                60,  '#38bdf8',
-                100, '#818cf8',
+                ['coalesce', ['get', 'render_height'], 10],
+                0,   '#0f172a',
+                12,  '#16223b',
+                25,  '#1e293b',
+                45,  '#1e3a5f',
+                80,  '#264b7a',
+                130, '#315d96',
               ],
+              // Natural varied skyline heights (low-rise + tall towers)
               'fill-extrusion-height': [
-                'max',
-                ['*', ['coalesce', ['get', 'render_height'], 12], 1.7],
-                14,
+                '*',
+                ['coalesce', ['get', 'render_height'], 9],
+                2.1,
               ],
               'fill-extrusion-base': [
                 'coalesce', ['get', 'render_min_height'], 0,
               ],
-              'fill-extrusion-opacity': 0.92,
+              'fill-extrusion-vertical-gradient': true,
+              'fill-extrusion-opacity': 0.96,
             },
           },
           firstSymbolId
@@ -202,9 +223,9 @@ export const HeroRealCity: React.FC = () => {
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': '#38bdf8',
-          'line-width': 16,
-          'line-opacity': 0.2,
-          'line-blur': 8,
+          'line-width': 22,
+          'line-opacity': 0.28,
+          'line-blur': 10,
         },
       });
 
@@ -216,9 +237,9 @@ export const HeroRealCity: React.FC = () => {
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': '#7dd3fc',
-          'line-width': 7,
-          'line-opacity': 0.55,
-          'line-blur': 2,
+          'line-width': 10,
+          'line-opacity': 0.65,
+          'line-blur': 2.5,
         },
       });
 
@@ -230,7 +251,7 @@ export const HeroRealCity: React.FC = () => {
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
           'line-color': '#e0f7ff',
-          'line-width': 3,
+          'line-width': 4,
           'line-opacity': 1,
         },
       });
