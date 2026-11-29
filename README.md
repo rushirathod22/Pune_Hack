@@ -98,6 +98,7 @@ Tests cover:
 ---
 
 ## Known Limitations & Free-Tier Compliance
-- **Outbound Telephony in India (+91):** Due to Twilio trial and telecom regulatory restrictions on Indian outbound caller IDs, outbound PSTN calls are demonstrated in clearly labeled simulation mode while live coordination runs via the Trusted-Contact Web Dashboard, Web Speech AI Agent, and WebRTC.
+- **Twilio Trial Verified Recipients:** On a Twilio trial account, outbound voice calls and SMS messages require destination numbers to be verified under **Twilio Console → Verified Caller IDs**. Unverified numbers return a `TWILIO_ERROR` honestly in the UI rather than faking delivery, while the Trusted-Contact Web Dashboard, Web Speech AI Agent, and WebRTC remain fully operational.
+- **3D Landing Route:** The glowing 3D hero route (`Swargate → Koregaon Park`) is a clearly labeled demonstration corridor; real user navigation uses OSRM + OpenStreetMap in the Route Planner.
 - **Route Rankings:** Preference scores (lighting, public activity) are deterministic approximations based on OpenStreetMap road hierarchy and do not guarantee absolute personal safety.
 - **Emergency Services:** SafeRoute Sathi does not replace official emergency services (e.g., 112 / 911).
