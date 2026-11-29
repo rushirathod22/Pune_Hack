@@ -121,7 +121,7 @@ export function App() {
         setGpsStatusMsg(`GPS permission/error: ${err.message}`);
         setLiveGpsActive(false);
       },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+      { enableHighAccuracy: false, maximumAge: 10000, timeout: 15000 }
     );
 
     return () => navigator.geolocation.clearWatch(watchId);
@@ -137,6 +137,7 @@ export function App() {
         resolve(undefined);
         return;
       }
+      // First try high-accuracy GPS; if Windows/desktop times out, retry with Wi-Fi/network geolocation
       navigator.geolocation.getCurrentPosition(
         (pos) =>
           resolve({
@@ -144,8 +145,19 @@ export function App() {
             longitude: pos.coords.longitude,
             accuracy_meters: pos.coords.accuracy || 15,
           }),
-        () => resolve(undefined),
-        { enableHighAccuracy: true, maximumAge: 0, timeout: 6000 }
+        () => {
+          navigator.geolocation.getCurrentPosition(
+            (pos) =>
+              resolve({
+                latitude: pos.coords.latitude,
+                longitude: pos.coords.longitude,
+                accuracy_meters: pos.coords.accuracy || 50,
+              }),
+            () => resolve(undefined),
+            { enableHighAccuracy: false, maximumAge: 60000, timeout: 8000 }
+          );
+        },
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 5000 }
       );
     });
   };
