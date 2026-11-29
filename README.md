@@ -14,6 +14,10 @@
 - **Animated Demo Journey**: Progressive glowing cyan route reveal (`Swargate → Koregaon Park`), pulsing location marker, destination beacon, Pause/Resume, Recenter, and opt-in **Enable Real GPS** toggle.
 - **Light & Dark Mode**: Navbar toggle (`localStorage`-persisted) that dynamically switches both the SaaS UI and the 3D MapLibre city between dark architectural slate/navy and light silver-slate themes.
 
+### 2. Multi-Channel Emergency Dispatch (Twilio Voice, SMS & WhatsApp)
+- **Automated Voice Call**: Places an outbound Twilio voice call (with Twimlet URL fallback for trial accounts) speaking the user's name, trigger type, and verified location.
+- **Auto SMS & WhatsApp Live Location**: Automatically dispatches an SMS and WhatsApp message containing the Google Maps live location link alongside voice calls without requiring a manual send click.
+
 ---
 
 ## Project Structure
