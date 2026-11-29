@@ -22,8 +22,8 @@ export const EmergencyMap: React.FC<EmergencyMapProps> = ({
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
-    const initialLat = location?.latitude ?? 18.5204;
-    const initialLng = location?.longitude ?? 73.8567;
+    const initialLat = location?.latitude ?? 18.5042;
+    const initialLng = location?.longitude ?? 73.9022;
 
     const map = L.map(mapContainerRef.current).setView([initialLat, initialLng], 15);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {

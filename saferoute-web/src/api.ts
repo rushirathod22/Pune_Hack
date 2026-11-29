@@ -71,10 +71,10 @@ function getFallbackLocation(
   } catch {
     // ignore storage errors
   }
-  // Default demo fallback in Pune (Shivajinagar / FC Road)
+  // Default demo fallback in Fatima Nagar / Hadapsar, Pune
   return {
-    latitude: 18.5204,
-    longitude: 73.8567,
+    latitude: 18.5042,
+    longitude: 73.9022,
     accuracy_meters: 10.5,
   };
 }
