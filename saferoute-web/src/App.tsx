@@ -466,6 +466,18 @@ export function App() {
                             const results = await geocodePlace(manualLocationText.trim());
                             if (results.length > 0) {
                               setLiveGpsActive(false); // stop laptop Wi-Fi GPS from overwriting manual pin
+                              try {
+                                localStorage.setItem(
+                                  'sathi_manual_pin',
+                                  JSON.stringify({
+                                    latitude: results[0].lat,
+                                    longitude: results[0].lng,
+                                    accuracy_meters: 5.0,
+                                  })
+                                );
+                              } catch {
+                                // ignore storage errors
+                              }
                               await pushLiveLocation(token, results[0].lat, results[0].lng, 5.0);
                               await loadData(token);
                               setManualLocationText('');

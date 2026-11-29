@@ -56,6 +56,29 @@ export async function fetchNearbyHelp(lat: number, lng: number): Promise<NearbyH
   return res.json();
 }
 
+function getFallbackLocation(
+  coords?: { latitude: number; longitude: number; accuracy_meters: number }
+): { latitude: number; longitude: number; accuracy_meters: number } {
+  if (coords) return coords;
+  try {
+    const saved = localStorage.getItem('sathi_manual_pin');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (typeof parsed?.latitude === 'number' && typeof parsed?.longitude === 'number') {
+        return parsed;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  // Default demo fallback in Pune (Shivajinagar / FC Road)
+  return {
+    latitude: 18.5204,
+    longitude: 73.8567,
+    accuracy_meters: 10.5,
+  };
+}
+
 export async function createDemoEmergency(
   triggerType: 'GESTURE_SHAKE' | 'SILENT_2_TAP' | 'TRIPLE_TAP_POLICE' | 'SILENT_HAND_GESTURE' = 'SILENT_2_TAP',
   coords?: { latitude: number; longitude: number; accuracy_meters: number }
@@ -68,11 +91,7 @@ export async function createDemoEmergency(
     },
     body: JSON.stringify({
       trigger_type: triggerType,
-      location: coords ?? {
-        latitude: 12.9716,
-        longitude: 77.5946,
-        accuracy_meters: 10.5,
-      },
+      location: getFallbackLocation(coords),
       notes: `Demo emergency (${triggerType}) triggered for Hackathon Verification`,
     }),
   });
