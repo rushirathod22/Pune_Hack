@@ -3,7 +3,16 @@
 **SafeRoute Sathi** is a privacy-conscious, modular journey companion and emergency coordination system consisting of:
 1. **Mobile Application (`saferoute-mobile`)**: React Native / Expo Android-first client with contextual route planning, active journey monitoring, accelerometer shake gesture trigger, and emergency button fallback.
 2. **Backend Core (`saferoute-backend`)**: FastAPI Python service with a deterministic emergency orchestrator state machine, OSRM/Nominatim routing, Overpass nearby assistance discovery, cryptographic token sharing, WebSockets for WebRTC signaling, and a tool-scoped AI emergency communication agent.
-3. **Trusted-Contact Web Dashboard (`saferoute-web`)**: Responsive React + TypeScript + Vite portal featuring live Leaflet OpenStreetMap telemetry, browser speech AI voice/text interaction, escalation controls, and peer-to-peer WebRTC calling.
+3. **Trusted-Contact Web Dashboard (`saferoute-web`)**: Responsive React + TypeScript + Vite portal featuring a real 3D Pune city hero (MapLibre GL JS + Maptiler 3D architectural buildings, Light/Dark mode toggle, and glowing demo route), live Leaflet OpenStreetMap telemetry, browser speech AI voice/text interaction, escalation controls, and peer-to-peer WebRTC calling.
+
+---
+
+## Key Features
+
+### 1. Real 3D City Hero & Light/Dark Theme
+- **3D Pune Cityscape (`HeroRealCity.tsx`)**: Renders real OpenStreetMap building footprints extruded in 3D with directional lighting and vertical gradients via MapLibre GL JS + Maptiler vector tiles.
+- **Animated Demo Journey**: Progressive glowing cyan route reveal (`Swargate → Koregaon Park`), pulsing location marker, destination beacon, Pause/Resume, Recenter, and opt-in **Enable Real GPS** toggle.
+- **Light & Dark Mode**: Navbar toggle (`localStorage`-persisted) that dynamically switches both the SaaS UI and the 3D MapLibre city between dark architectural slate/navy and light silver-slate themes.
 
 ---
 
