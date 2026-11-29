@@ -147,17 +147,43 @@ export const AICallAndVisionPanel: React.FC<Props> = ({
     <div style={{ display: 'grid', gap: 20 }}>
       {/* AI Calling Agent Card */}
       <div className="card-dark">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-          <div>
-            <div style={{ fontSize: '0.78rem', color: '#a5b4fc', fontWeight: 600, textTransform: 'uppercase' }}>
-              Sathi AI Calling Agent (On Behalf of Victim)
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, flex: 1, minWidth: 260 }}>
+            <div
+              style={{
+                width: 92,
+                height: 92,
+                borderRadius: '50%',
+                padding: 3,
+                background: 'linear-gradient(135deg, #a855f7, #38bdf8)',
+                boxShadow: calling || twilioLoading
+                  ? '0 0 28px rgba(168, 85, 247, 0.9)'
+                  : '0 0 16px rgba(124, 58, 237, 0.45)',
+                flexShrink: 0,
+              }}
+            >
+              <img
+                src="/sathi-avatar.jpg"
+                alt="Sathi AI Safety Companion"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                }}
+              />
             </div>
-            <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginTop: 4 }}>
-              Target: {contactName} ({contactPhone})
-            </h3>
-            <p style={{ fontSize: '0.84rem', color: '#cbd5e1', marginTop: 4 }}>
-              Simulated PSTN + Live Browser AI Voice: Sathi speaks to your emergency contact with your live location so you stay silent.
-            </p>
+            <div>
+              <div style={{ fontSize: '0.78rem', color: '#a5b4fc', fontWeight: 600, textTransform: 'uppercase' }}>
+                Sathi AI Calling Agent (On Behalf of Victim)
+              </div>
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginTop: 4 }}>
+                Target: {contactName} ({contactPhone})
+              </h3>
+              <p style={{ fontSize: '0.84rem', color: '#cbd5e1', marginTop: 4 }}>
+                Sathi calls and sends live location via Twilio + Browser Voice so you stay silent.
+              </p>
+            </div>
           </div>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
