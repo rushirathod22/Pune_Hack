@@ -164,9 +164,11 @@ async def trigger_twilio_call_via_token(token: str, request: TwilioCallRequest =
 
     loc = JourneyRepository.get_latest_location_for_emergency(event.id)
     loc_text = "currently updating"
+    maps_link = ""
     if loc:
         addr = await LocationService.reverse_geocode(loc.latitude, loc.longitude)
         loc_text = f"near {addr} (latitude {loc.latitude:.4f}, longitude {loc.longitude:.4f})"
+        maps_link = f"https://maps.google.com/?q={loc.latitude},{loc.longitude}"
 
     spoken = request.spoken_message or (
         f"Hello {contact_name}. This is Sathi AI calling on behalf of {user_name}. "
@@ -175,6 +177,18 @@ async def trigger_twilio_call_via_token(token: str, request: TwilioCallRequest =
     )
 
     result = await TwilioService.place_emergency_voice_call(target_phone, spoken)
+
+    # Automatically send live location via SMS & WhatsApp (if configured) alongside the voice call
+    dashboard_url = f"{settings.WEB_DASHBOARD_BASE_URL}/{token}"
+    text_alert = (
+        f"EMERGENCY ALERT (SafeRoute Sathi): {user_name} needs help!\n"
+        f"Location: {loc_text}\n"
+        + (f"Google Maps: {maps_link}\n" if maps_link else "")
+        + f"Live Dashboard: {dashboard_url}"
+    )
+    msg_results = await TwilioService.send_location_messages(target_phone, text_alert)
+    result["sms"] = msg_results.get("sms")
+    result["whatsapp"] = msg_results.get("whatsapp")
 
     EmergencyRepository.create_attempt(
         emergency_id=event.id,
@@ -187,6 +201,34 @@ async def trigger_twilio_call_via_token(token: str, request: TwilioCallRequest =
         ),
         provider_reference=result.get("call_sid") or result["mode"],
     )
+
+    if result["sms"]:
+        sms_info = result["sms"]
+        EmergencyRepository.create_attempt(
+            emergency_id=event.id,
+            contact_id=primary.id if primary else None,
+            attempt_type=AttemptType.SMS_NOTIFICATION,
+            details=(
+                f"[TWILIO AUTO SMS {sms_info['status']}] Live location sent to {result['to']} (SID: {sms_info['sid']})"
+                if sms_info["success"]
+                else f"[TWILIO AUTO SMS FAILED] To {result['to']}: {sms_info['error']}"
+            ),
+            provider_reference=sms_info.get("sid") or "twilio_sms",
+        )
+
+    if result["whatsapp"]:
+        wa_info = result["whatsapp"]
+        EmergencyRepository.create_attempt(
+            emergency_id=event.id,
+            contact_id=primary.id if primary else None,
+            attempt_type=AttemptType.WHATSAPP_SHARE_LINK,
+            details=(
+                f"[TWILIO AUTO WHATSAPP {wa_info['status']}] Live location sent to {result['to']} (SID: {wa_info['sid']})"
+                if wa_info["success"]
+                else f"[TWILIO AUTO WHATSAPP FAILED] To {result['to']}: {wa_info['error']}"
+            ),
+            provider_reference=wa_info.get("sid") or "twilio_whatsapp",
+        )
 
     return result
 

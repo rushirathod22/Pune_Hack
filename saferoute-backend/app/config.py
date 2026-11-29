@@ -41,9 +41,10 @@ class Settings(BaseModel):
     EMERGENCY_COOLDOWN_SECONDS: int = int(os.getenv("EMERGENCY_COOLDOWN_SECONDS", "30"))
     WEB_DASHBOARD_BASE_URL: str = os.getenv("WEB_DASHBOARD_BASE_URL", "http://localhost:5173/emergency")
 
-    # Twilio Telephony Configuration (Optional: enables real outbound PSTN calls)
+    # Twilio Telephony Configuration (Optional: enables real outbound PSTN calls, SMS & WhatsApp)
     TWILIO_ACCOUNT_SID: str = os.getenv("TWILIO_ACCOUNT_SID", "")
     TWILIO_AUTH_TOKEN: str = os.getenv("TWILIO_AUTH_TOKEN", "")
     TWILIO_FROM_NUMBER: str = os.getenv("TWILIO_FROM_NUMBER", "")
+    TWILIO_WHATSAPP_FROM: str = os.getenv("TWILIO_WHATSAPP_FROM", "")
 
 settings = Settings()

@@ -235,6 +235,8 @@ export async function triggerTwilioCall(
   call_sid?: string;
   status: string;
   error?: string;
+  sms?: { success: boolean; sid?: string; status: string; error?: string } | null;
+  whatsapp?: { success: boolean; sid?: string; status: string; error?: string } | null;
 }> {
   const res = await fetch(`${API_BASE}/sharing/${token}/call-twilio`, {
     method: 'POST',

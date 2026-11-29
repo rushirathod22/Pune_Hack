@@ -31,6 +31,8 @@ export const AICallAndVisionPanel: React.FC<Props> = ({
     call_sid?: string;
     status: string;
     error?: string;
+    sms?: { success: boolean; sid?: string; status: string; error?: string } | null;
+    whatsapp?: { success: boolean; sid?: string; status: string; error?: string } | null;
   } | null>(null);
   const [cameraOn, setCameraOn] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
@@ -203,6 +205,22 @@ export const AICallAndVisionPanel: React.FC<Props> = ({
               <>
                 <strong>Twilio Status ({twilioResult.mode}):</strong> {twilioResult.error}
               </>
+            )}
+            {twilioResult.sms && (
+              <div style={{ marginTop: 6, fontSize: '0.8rem' }}>
+                <strong>Auto SMS Live Location:</strong>{' '}
+                {twilioResult.sms.success
+                  ? `Sent (${twilioResult.sms.status}) • SID: ${twilioResult.sms.sid}`
+                  : `Failed (${twilioResult.sms.error})`}
+              </div>
+            )}
+            {twilioResult.whatsapp && (
+              <div style={{ marginTop: 4, fontSize: '0.8rem' }}>
+                <strong>Auto WhatsApp Live Location:</strong>{' '}
+                {twilioResult.whatsapp.success
+                  ? `Sent (${twilioResult.whatsapp.status}) • SID: ${twilioResult.whatsapp.sid}`
+                  : `Failed (${twilioResult.whatsapp.error})`}
+              </div>
             )}
           </div>
         )}
