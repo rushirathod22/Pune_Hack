@@ -64,6 +64,20 @@ sequenceDiagram
     C->>W: Open Live Dashboard via Token
 ```
 
+### Emergency State Machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> TRIGGERED: 2-Tap / 3-Tap / Shake
+    TRIGGERED --> DISPATCHING: Cooldown check passed (30s)
+    DISPATCHING --> ESCALATED: 3-Tap Police / Escalate
+    DISPATCHING --> RESOLVED: Safe confirmation
+    ESCALATED --> RESOLVED: Assistance confirmed
+    DISPATCHING --> CANCELLED: False alarm
+    RESOLVED --> [*]
+    CANCELLED --> [*]
+```
+
 ---
 
 ## Project Structure
