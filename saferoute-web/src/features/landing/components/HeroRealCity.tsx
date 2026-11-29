@@ -109,7 +109,8 @@ export const HeroRealCity: React.FC = () => {
         attributionControl: false,
         interactive: true,
       });
-    } catch {
+    } catch (err) {
+      console.error('MapLibre init failed:', err);
       setMapFailed(true);
       setDemoState('ERROR');
       return;
@@ -118,11 +119,12 @@ export const HeroRealCity: React.FC = () => {
     mapRef.current = map;
     map.on('dragstart', handleUserInteract);
     map.on('zoomstart', handleUserInteract);
-    map.on('error', () => {
-      // Keep gradient fallback if tile server is unreachable
+    map.on('error', (e) => {
+      console.error('MapLibre error:', e?.error?.message || e);
     });
 
     const onLoad = () => {
+      console.log('MapLibre loaded, adding 3D buildings & route');
       if (map.getSource('demo-route')) return;
 
       // Directional 3D lighting so building sides & rooftops have clear depth
@@ -312,7 +314,11 @@ export const HeroRealCity: React.FC = () => {
       rafRef.current = requestAnimationFrame(tick);
     };
 
+    map.on('style.load', onLoad);
     map.on('load', onLoad);
+    if (map.isStyleLoaded()) {
+      onLoad();
+    }
 
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
