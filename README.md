@@ -78,6 +78,18 @@ stateDiagram-v2
     CANCELLED --> [*]
 ```
 
+### 3D Hero City & Light/Dark Theme Flow
+
+```mermaid
+flowchart TD
+    Toggle["Navbar Light / Dark Toggle"] -->|"Persists sathi_theme"| Page["SaaSLandingPage State"]
+    Page -->|"theme = dark"| DarkStyle["Maptiler streets-v2-dark + Navy 3D Buildings"]
+    Page -->|"theme = light"| LightStyle["Maptiler streets-v2 + Silver-Slate 3D Buildings"]
+    DarkStyle --> Route["Glowing Cyan Route + Pulsing Marker"]
+    LightStyle --> Route
+    GPS["Enable Real GPS (Opt-In)"] -->|"Updates Marker"| Route
+```
+
 ---
 
 ## Project Structure
