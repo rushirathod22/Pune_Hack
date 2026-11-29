@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { TrustedContact } from '../types';
+import { HeroMapBackground } from '../features/landing/components/HeroMapBackground';
 
 interface SaaSLandingPageProps {
   primaryContact?: TrustedContact;
@@ -121,19 +122,32 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
         </div>
       </nav>
 
-      {/* Hero Section */}
+      {/* Hero Section with Full-Bleed Animated MapLibre Background */}
       <section
         style={{
-          maxWidth: 1280,
-          margin: '0 auto',
-          padding: '56px 24px 40px',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-          gap: 36,
-          alignItems: 'center',
+          position: 'relative',
+          minHeight: 680,
+          overflow: 'hidden',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
         }}
       >
-        <div>
+        <HeroMapBackground />
+
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 10,
+            pointerEvents: 'none',
+            maxWidth: 1280,
+            margin: '0 auto',
+            padding: '64px 24px 72px',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+            gap: 36,
+            alignItems: 'center',
+          }}
+        >
+          <div style={{ pointerEvents: 'auto' }}>
           <div
             style={{
               display: 'inline-flex',
@@ -255,7 +269,9 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
         {/* Right Live Control Card */}
         <div
           style={{
-            background: 'linear-gradient(160deg, #131633 0%, #1b1e42 100%)',
+            pointerEvents: 'auto',
+            background: 'linear-gradient(160deg, rgba(19, 22, 51, 0.92) 0%, rgba(27, 30, 66, 0.92) 100%)',
+            backdropFilter: 'blur(12px)',
             borderRadius: 20,
             border: '1px solid rgba(168, 85, 247, 0.35)',
             padding: 26,
@@ -384,6 +400,7 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
               <ArrowRight size={16} color="#fbbf24" />
             </div>
           </div>
+        </div>
         </div>
       </section>
 

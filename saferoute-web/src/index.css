@@ -435,3 +435,83 @@ body {
   align-items: center;
   gap: 8px;
 }
+
+/* Interactive Hero Map Markers & Pulse (MapLibre) */
+.sathi-hero-loc-marker {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.sathi-loc-pulse {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.35);
+  animation: sathiPulse 2.2s ease-out infinite;
+}
+
+.sathi-loc-pulse.no-pulse {
+  animation: none;
+  opacity: 0.25;
+}
+
+.sathi-loc-ring {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1.5px solid rgba(56, 189, 248, 0.75);
+}
+
+.sathi-loc-dot {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+}
+
+.sathi-hero-dest-marker {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(168, 85, 247, 0.28);
+  border: 2px solid #c084fc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.8);
+}
+
+.sathi-dest-core {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+@keyframes sathiPulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sathi-loc-pulse {
+    animation: none;
+  }
+}
