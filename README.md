@@ -90,6 +90,17 @@ flowchart TD
     GPS["Enable Real GPS (Opt-In)"] -->|"Updates Marker"| Route
 ```
 
+### Safe Route & Exact Pin Location Flow
+
+```mermaid
+flowchart LR
+    Input["Source & Destination Input"] --> Geocode["India-Scoped Nominatim + Landmark Aliases"]
+    Geocode --> OSRM["OSRM Route Polylines"]
+    OSRM --> Rank["Deterministic Safety Ranking (Lighting & Activity)"]
+    Pin["Manual Set Exact Pin Bar"] -->|"Overrides Desktop Wi-Fi GPS"| Coords["Verified Coordinates & Address"]
+    Coords --> Sathi["Sathi AI Spoken Script & Live Map"]
+```
+
 ---
 
 ## Project Structure
