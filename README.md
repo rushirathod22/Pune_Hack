@@ -1,5 +1,7 @@
 # SafeRoute Sathi — AI-Powered Journey Safety Companion
 
+> **Live Web App (Netlify):** https://saferoute-sathi-pune.netlify.app
+
 **SafeRoute Sathi** is a privacy-conscious, modular journey companion and emergency coordination system consisting of:
 1. **Mobile Application (`saferoute-mobile`)**: React Native / Expo Android-first client with contextual route planning, active journey monitoring, accelerometer shake gesture trigger, and emergency button fallback.
 2. **Backend Core (`saferoute-backend`)**: FastAPI Python service with a deterministic emergency orchestrator state machine, OSRM/Nominatim routing, Overpass nearby assistance discovery, cryptographic token sharing, WebSockets for WebRTC signaling, and a tool-scoped AI emergency communication agent.
