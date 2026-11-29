@@ -27,6 +27,7 @@ import {
   createDemoEmergency,
   fetchContacts,
   pushLiveLocation,
+  geocodePlace,
 } from './api';
 import { EmergencyMap } from './components/EmergencyMap';
 import { AIAgentChat } from './components/AIAgentChat';
@@ -61,6 +62,8 @@ export function App() {
   const [escalating, setEscalating] = useState(false);
   const [liveGpsActive, setLiveGpsActive] = useState(false);
   const [gpsStatusMsg, setGpsStatusMsg] = useState('');
+  const [manualLocationText, setManualLocationText] = useState('');
+  const [updatingManualLoc, setUpdatingManualLoc] = useState(false);
 
   const loadData = useCallback(async (activeToken: string) => {
     try {
@@ -450,6 +453,39 @@ export function App() {
                         policeStations={helpData?.police_stations ?? []}
                         hospitals={helpData?.hospitals ?? []}
                       />
+
+                      <form
+                        onSubmit={async (e) => {
+                          e.preventDefault();
+                          if (!token || manualLocationText.trim().length < 2) return;
+                          setUpdatingManualLoc(true);
+                          try {
+                            const results = await geocodePlace(manualLocationText.trim());
+                            if (results.length > 0) {
+                              setLiveGpsActive(false); // stop laptop Wi-Fi GPS from overwriting manual pin
+                              await pushLiveLocation(token, results[0].lat, results[0].lng, 5.0);
+                              await loadData(token);
+                              setManualLocationText('');
+                            } else {
+                              alert('Location not found. Try adding city name, e.g. "Katraj, Pune".');
+                            }
+                          } finally {
+                            setUpdatingManualLoc(false);
+                          }
+                        }}
+                        style={{ display: 'flex', gap: 8, marginTop: 12 }}
+                      >
+                        <input
+                          type="text"
+                          className="chat-input"
+                          placeholder="Laptop Wi-Fi GPS off? Type exact place (e.g., Katraj, Pune)..."
+                          value={manualLocationText}
+                          onChange={(e) => setManualLocationText(e.target.value)}
+                        />
+                        <button type="submit" className="btn btn-primary" disabled={updatingManualLoc}>
+                          {updatingManualLoc ? 'Updating...' : 'Set Exact Pin'}
+                        </button>
+                      </form>
 
                       <div className="telemetry-grid">
                         <div className="telemetry-item">
