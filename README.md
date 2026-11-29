@@ -156,6 +156,13 @@ npx expo start
 
 ---
 
+## Deployment & Hosting
+
+- **Frontend (`saferoute-web`) on Netlify:** Deployed at https://saferoute-sathi-pune.netlify.app using root [`netlify.toml`](netlify.toml) (`base = "saferoute-web"`, `command = "npm run build"`, `publish = "dist"`, and SPA `/* -> /index.html` redirect).
+- **Backend (`saferoute-backend`) on Render / Railway:** Run `pip install -r requirements.txt` and start with `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, then point `VITE_API_BASE_URL` in Netlify to `https://<your-backend-host>/api/v1`.
+
+---
+
 ## Running Automated Tests
 
 ```bash
