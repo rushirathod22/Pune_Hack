@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck, AlertOctagon, CheckCircle, ThumbsUp, PlusCircle } from 'lucide-react';
+import { AlertOctagon, CheckCircle, ThumbsUp, PlusCircle } from 'lucide-react';
 import type { CommunityReport, CivicAnalytics } from '../types';
 import {
   fetchCommunityReports,

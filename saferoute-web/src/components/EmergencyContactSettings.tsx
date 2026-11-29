@@ -17,7 +17,7 @@ export const EmergencyContactSettings: React.FC<Props> = ({ onContactsUpdated })
 
   const [newName, setNewName] = useState('');
   const [newPhone, setNewPhone] = useState('');
-  const [newRel, setNewRel] = useState('Family');
+  const [newRel] = useState('Family');
 
   const load = async () => {
     try {

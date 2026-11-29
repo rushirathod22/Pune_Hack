@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import {
   ShieldAlert,
   MapPin,
@@ -35,6 +35,7 @@ import { CommunityCivicHub } from './components/CommunityCivicHub';
 import { RoutePlanner } from './components/RoutePlanner';
 import { EmergencyContactSettings } from './components/EmergencyContactSettings';
 import { AICallAndVisionPanel } from './components/AICallAndVisionPanel';
+import { SaaSLandingPage } from './components/SaaSLandingPage';
 
 type ActiveTab = 'dashboard' | 'routes' | 'ai' | 'contacts' | 'nearby' | 'community';
 
@@ -56,7 +57,6 @@ export function App() {
   const [contacts, setContacts] = useState<TrustedContact[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [manualTokenInput, setManualTokenInput] = useState('');
   const [showWebRTC, setShowWebRTC] = useState(false);
   const [escalating, setEscalating] = useState(false);
   const [liveGpsActive, setLiveGpsActive] = useState(false);
@@ -216,120 +216,20 @@ export function App() {
 
   const isStandaloneTab = activeTab === 'routes' || activeTab === 'contacts' || activeTab === 'community';
 
-  // Landing / Demo Launcher View if no token is provided and not on a standalone tab
+  // Production SaaS Landing & Live Control Center when no token is provided
   if (!token && !isStandaloneTab) {
     return (
-      <div style={{ minHeight: '100vh', background: 'linear-gradient(160deg, #0b0d21 0%, #1e1b4b 100%)', padding: '40px 16px' }}>
-        <div style={{ maxWidth: 700, margin: '0 auto' }}>
-          <div className="card" style={{ padding: 36, borderRadius: 20 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20 }}>
-              <div className="brand-icon" style={{ width: 52, height: 52 }}>
-                <ShieldAlert size={28} />
-              </div>
-              <div>
-                <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-main)' }}>
-                  SafeRoute Sathi
-                </h1>
-                <p style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '0.9rem' }}>
-                  Safer Journeys, Stronger Communities
-                </p>
-              </div>
-            </div>
-
-            <p style={{ color: 'var(--text-muted)', marginBottom: 20, fontSize: '0.94rem' }}>
-              Plan a contextual route (Source → Destination), save your emergency call number, or launch a live emergency trigger demo:
-            </p>
-
-            {error && (
-              <div style={{ padding: 12, background: '#fee2e2', color: '#b91c1c', borderRadius: 10, marginBottom: 16 }}>
-                {error}
-              </div>
-            )}
-
-            <div style={{ display: 'flex', gap: 8, marginBottom: 22 }}>
-              <input
-                type="text"
-                className="chat-input"
-                placeholder="Paste emergency sharing token..."
-                value={manualTokenInput}
-                onChange={(e) => setManualTokenInput(e.target.value)}
-              />
-              <button
-                className="btn btn-primary"
-                onClick={() => {
-                  if (manualTokenInput.trim()) {
-                    window.history.pushState({}, '', `/emergency/${manualTokenInput.trim()}`);
-                    setToken(manualTokenInput.trim());
-                  }
-                }}
-              >
-                Open Link
-              </button>
-            </div>
-
-            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 18, display: 'grid', gap: 10 }}>
-              <button
-                className="btn btn-primary"
-                style={{ width: '100%', padding: 14 }}
-                onClick={() => handleStartDemo('SILENT_2_TAP')}
-                disabled={loading}
-              >
-                <PhoneCall size={18} />
-                <span>2-Tap Silent Alert (AI Calls {primaryContact?.phone || '+91 9545696585'} + Camera Vision)</span>
-              </button>
-
-              <button
-                className="btn btn-danger"
-                style={{ width: '100%', padding: 14 }}
-                onClick={() => handleStartDemo('TRIPLE_TAP_POLICE')}
-                disabled={loading}
-              >
-                <AlertTriangle size={18} />
-                <span>3-Tap Emergency (Nearest Police/Hospital + WhatsApp Share)</span>
-              </button>
-
-              <button
-                className="btn btn-outline"
-                style={{ width: '100%', padding: 12, borderColor: '#7c3aed', color: '#7c3aed' }}
-                onClick={() => handleStartDemo('SILENT_HAND_GESTURE')}
-                disabled={loading}
-              >
-                <Hand size={18} />
-                <span>Silent Camera Hand-Gesture Demo (1-Finger + Gemini Vision)</span>
-              </button>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 6 }}>
-                <button
-                  className="btn btn-outline"
-                  style={{ padding: 12 }}
-                  onClick={() => setActiveTab('routes')}
-                >
-                  <Route size={17} />
-                  <span>Route Planner (Source → Dest)</span>
-                </button>
-
-                <button
-                  className="btn btn-outline"
-                  style={{ padding: 12 }}
-                  onClick={() => setActiveTab('contacts')}
-                >
-                  <UserCheck size={17} />
-                  <span>Save Emergency Number</span>
-                </button>
-              </div>
-
-              <button
-                className="btn btn-outline"
-                style={{ width: '100%', padding: 12 }}
-                onClick={() => setActiveTab('community')}
-              >
-                <Users size={18} />
-                <span>Community Reports & Civic Analytics Hub</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <SaaSLandingPage
+        primaryContact={primaryContact}
+        loading={loading}
+        error={error}
+        onLaunchDemo={(triggerType) => handleStartDemo(triggerType)}
+        onOpenTab={(tab) => setActiveTab(tab)}
+        onOpenToken={(t) => {
+          window.history.pushState({}, '', `/emergency/${t}`);
+          setToken(t);
+        }}
+      />
     );
   }
 
