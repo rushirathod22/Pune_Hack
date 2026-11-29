@@ -30,15 +30,16 @@ function generateBuildings(): BuildingData[] {
   const GRID = 26;
   const SPACING = 2.1;
 
-  // Navy/dark-blue palette for building facades
+  // More visible building colors — varied blues, purples, teals
   const colors = [
-    new THREE.Color('#0d1b3e'),
-    new THREE.Color('#0f2041'),
-    new THREE.Color('#111833'),
-    new THREE.Color('#0c1529'),
-    new THREE.Color('#16213e'),
-    new THREE.Color('#0a1628'),
-    new THREE.Color('#1a1f4b'),
+    new THREE.Color('#1a3a6e'),
+    new THREE.Color('#1e2d5f'),
+    new THREE.Color('#243580'),
+    new THREE.Color('#162850'),
+    new THREE.Color('#2a3875'),
+    new THREE.Color('#1b2a5e'),
+    new THREE.Color('#2d2060'),
+    new THREE.Color('#1a3858'),
   ];
 
   for (let ix = -GRID / 2; ix < GRID / 2; ix++) {
@@ -71,13 +72,13 @@ export function ProceduralCity() {
       {/* Ground plane */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
         <planeGeometry args={[64, 64]} />
-        <meshStandardMaterial color="#080c1a" roughness={1} metalness={0} />
+        <meshStandardMaterial color="#0d1a2e" roughness={1} metalness={0} />
       </mesh>
 
-      {/* Grid road lines on ground */}
+      {/* Subtle grid road lines */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
         <planeGeometry args={[64, 64]} />
-        <meshBasicMaterial color="#0d1a30" wireframe={false} transparent opacity={0.6} />
+        <meshBasicMaterial color="#1a2a44" wireframe={false} transparent opacity={0.5} />
       </mesh>
 
       {buildings.map((b, i) => (
@@ -90,10 +91,10 @@ export function ProceduralCity() {
           <boxGeometry args={[b.width, b.height, b.depth]} />
           <meshStandardMaterial
             color={b.color}
-            roughness={0.85}
-            metalness={0.15}
+            roughness={0.7}
+            metalness={0.3}
             emissive={b.color}
-            emissiveIntensity={0.08}
+            emissiveIntensity={0.55}
           />
         </mesh>
       ))}

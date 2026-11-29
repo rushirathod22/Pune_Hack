@@ -153,7 +153,7 @@ export function HeroCityBackground() {
       {/* 3D Canvas — full bleed */}
       <WebGLErrorBoundary>
         <Canvas
-          camera={{ position: [0, 18, 28], fov: 55, near: 0.1, far: 120 }}
+          camera={{ position: [0, 14, 22], fov: 65, near: 0.1, far: 120 }}
           gl={{ antialias: true, alpha: false }}
           shadows={false}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
@@ -169,15 +169,15 @@ export function HeroCityBackground() {
         </Canvas>
       </WebGLErrorBoundary>
 
-      {/* Readability gradient overlay — left heavy for text legibility */}
+      {/* Readability gradient overlay — much lighter so 3D shows through */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
           pointerEvents: 'none',
           background:
-            'linear-gradient(90deg, rgba(11,13,33,0.78) 0%, rgba(11,13,33,0.32) 55%, rgba(11,13,33,0.18) 100%), ' +
-            'linear-gradient(180deg, rgba(11,13,33,0.42) 0%, rgba(11,13,33,0.05) 50%, rgba(11,13,33,0.88) 100%)',
+            'linear-gradient(90deg, rgba(11,13,33,0.60) 0%, rgba(11,13,33,0.15) 50%, rgba(11,13,33,0.05) 100%), ' +
+            'linear-gradient(180deg, rgba(11,13,33,0.30) 0%, rgba(11,13,33,0.00) 40%, rgba(11,13,33,0.65) 100%)',
         }}
       />
 

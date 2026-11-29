@@ -51,25 +51,25 @@ export function GlowingRoute({ progress }: GlowingRouteProps) {
       <Line
         points={visiblePoints}
         color="#38bdf8"
-        lineWidth={6}
+        lineWidth={18}
         transparent
-        opacity={0.18}
+        opacity={0.3}
       />
       {/* Mid glow */}
       <Line
         points={visiblePoints}
         color="#7dd3fc"
-        lineWidth={3}
+        lineWidth={8}
         transparent
-        opacity={0.45}
+        opacity={0.65}
       />
       {/* Core crisp line */}
       <Line
         points={visiblePoints}
-        color="#bae6fd"
-        lineWidth={1.5}
+        color="#e0f7ff"
+        lineWidth={3}
         transparent
-        opacity={0.95}
+        opacity={1}
       />
     </group>
   );
