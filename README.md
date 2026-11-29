@@ -30,6 +30,22 @@
 
 ---
 
+## System Architecture
+
+```mermaid
+flowchart LR
+    User["User Browser / Mobile App"] --> Web["saferoute-web (React + Vite on Netlify)"]
+    User --> Mobile["saferoute-mobile (Expo React Native)"]
+    Web -->|"REST + WebSockets"| API["saferoute-backend (FastAPI + SQLite)"]
+    Mobile -->|"REST + WebSockets"| API
+    Web -->|"3D Vector Tiles"| Maptiler["Maptiler 3D Pune Tiles"]
+    API -->|"OSRM / Overpass / Nominatim"| OSM["OpenStreetMap Services"]
+    API -->|"Voice, SMS & WhatsApp"| Twilio["Twilio API"]
+    API -->|"AI Chat & Camera Vision"| Gemini["Google Gemini API"]
+```
+
+---
+
 ## Project Structure
 
 ```
