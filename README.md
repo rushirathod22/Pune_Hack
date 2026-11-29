@@ -65,7 +65,9 @@ npm install
 npm run dev
 ```
 - Open `http://localhost:5173` in your browser.
-- Click **"Launch Live Demo Emergency"** to automatically trigger an emergency on the backend, generate a secure SHA-256 sharing token, render the live Leaflet map, query OpenStreetMap Overpass for nearby police stations/hospitals, and talk to **Sathi AI** using voice or text!
+- Run `npm run build` (`tsc -b && vite build`) to verify TypeScript strict checks and production bundle output.
+- *Vite + MapLibre Note:* `vite.config.ts` excludes `maplibre-gl` from `optimizeDeps` so the MapLibre Web Worker (`maplibre-gl-worker.mjs`) loads cleanly during dev mode.
+- Click **"2-Tap Silent Alert"** or **"Launch Live Console"** to automatically trigger an emergency on the backend, generate a secure SHA-256 sharing token, render the live map, query OpenStreetMap Overpass for nearby police stations/hospitals, and talk to **Sathi AI** using voice or text!
 
 ### 3. Run the Mobile Application (Expo)
 ```bash
