@@ -41,6 +41,13 @@ yolo/
 
 ---
 
+## Environment Configuration
+
+- **Backend (`saferoute-backend/.env`)**: Configure `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`, `TWILIO_WHATSAPP_FROM`, and `GEMINI_API_KEY` (see `saferoute-backend/.env.example`).
+- **Web Frontend (`saferoute-web/.env.local`)**: Set `VITE_MAPTILER_KEY` for Maptiler vector tiles & 3D building extrusions.
+
+---
+
 ## Quick Start & Local Demo
 
 ### 1. Start the Backend API (Port 8000)
