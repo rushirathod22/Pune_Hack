@@ -120,7 +120,7 @@ yolo/
 ## Environment Configuration
 
 - **Backend (`saferoute-backend/.env`)**: Configure `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`, `TWILIO_WHATSAPP_FROM`, and `GEMINI_API_KEY` (see `saferoute-backend/.env.example`).
-- **Web Frontend (`saferoute-web/.env.local`)**: Set `VITE_MAPTILER_KEY` for Maptiler vector tiles & 3D building extrusions.
+- **Web Frontend (`saferoute-web/.env.local` / Netlify Env Vars)**: Set `VITE_MAPTILER_KEY` for Maptiler vector tiles & 3D building extrusions, and `VITE_API_BASE_URL` (defaults to `http://localhost:8000/api/v1`) when connecting to a hosted backend.
 
 ---
 
