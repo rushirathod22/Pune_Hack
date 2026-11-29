@@ -18,6 +18,10 @@
 - **Automated Voice Call**: Places an outbound Twilio voice call (with Twimlet URL fallback for trial accounts) speaking the user's name, trigger type, and verified location.
 - **Auto SMS & WhatsApp Live Location**: Automatically dispatches an SMS and WhatsApp message containing the Google Maps live location link alongside voice calls without requiring a manual send click.
 
+### 3. Sathi AI Calling Screen & Gemini Vision
+- **Cosmic Calling UI (`AICallAndVisionPanel.tsx`)**: Displays the Sathi AI avatar (`sathi-avatar.jpg`) with an animated neon waveform while speaking the emergency script.
+- **Silent 1-Finger Camera Signal**: Uses Gemini Vision (`GEMINI_API_KEY`) to analyze live camera frames when the user cannot speak safely.
+
 ---
 
 ## Project Structure
