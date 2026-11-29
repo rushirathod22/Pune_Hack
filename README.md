@@ -33,8 +33,9 @@
 ```
 yolo/
 ├── docs/                       # Architecture, Database Schema, API Specs, Security, ADRs, Progress
-├── saferoute-backend/          # FastAPI Python Backend + Automated Pytest Suite
-├── saferoute-web/              # React + Vite Trusted-Contact Web Dashboard
+├── saferoute-backend/          # FastAPI Python Backend + Automated Pytest Suite (11/11 tests)
+├── saferoute-web/              # React + TypeScript + Vite Trusted-Contact Web Dashboard
+│   └── src/features/landing/   # Real 3D Pune MapLibre Hero, Demo Route, GPS & Reduced-Motion Hooks
 └── saferoute-mobile/           # Expo React Native TypeScript Mobile App
 ```
 
