@@ -16,7 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { TrustedContact } from '../types';
-import { HeroMapBackground } from '../features/landing/components/HeroMapBackground';
+import { HeroCityBackground } from '../features/landing/components/HeroCityBackground';
 
 interface SaaSLandingPageProps {
   primaryContact?: TrustedContact;
@@ -131,7 +131,7 @@ export const SaaSLandingPage: React.FC<SaaSLandingPageProps> = ({
           borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
         }}
       >
-        <HeroMapBackground />
+        <HeroCityBackground />
 
         <div
           style={{
