@@ -360,7 +360,10 @@ export function App() {
       {/* Main Content Area */}
       <main className="main-content">
         {activeTab === 'routes' ? (
-          <RoutePlanner />
+          <RoutePlanner
+            primaryContact={primaryContact}
+            onTriggerDeviationAlert={() => handleStartDemo('SILENT_2_TAP')}
+          />
         ) : activeTab === 'contacts' ? (
           <EmergencyContactSettings onContactsUpdated={setContacts} />
         ) : activeTab === 'community' ? (

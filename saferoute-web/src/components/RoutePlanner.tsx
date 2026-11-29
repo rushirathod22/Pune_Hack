@@ -1,10 +1,54 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
-import { Navigation, Search, CheckCircle, AlertCircle } from 'lucide-react';
+import { Navigation, Search, CheckCircle, AlertCircle, ShieldAlert, Car, Radio, RotateCcw, PhoneCall } from 'lucide-react';
 import { geocodePlace, calculateSafeRoutes } from '../api';
-import type { GeocodeItem, RouteCalculateResponse, RouteOption } from '../types';
+import type { GeocodeItem, RouteCalculateResponse, RouteOption, TrustedContact } from '../types';
 
-export const RoutePlanner: React.FC = () => {
+type RideMode = 'Uber / Cab' | 'Auto Rickshaw' | '2-Wheeler / Bike' | 'Walking';
+
+interface RoutePlannerProps {
+  primaryContact?: TrustedContact;
+  onTriggerDeviationAlert?: () => void;
+}
+
+const DEVIATION_THRESHOLD_METERS = 180;
+
+/** Haversine distance in meters between two lat/lng coordinates */
+function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371000;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+/** Compute shortest distance (in meters) from a point to any vertex/segment on the route geometry */
+function distanceToRouteMeters(
+  lat: number,
+  lng: number,
+  geometry: [number, number][]
+): { distanceMeters: number; nearestPoint: [number, number] } {
+  let minDist = Infinity;
+  let nearest: [number, number] = [lat, lng];
+
+  for (let i = 0; i < geometry.length; i++) {
+    const [gLng, gLat] = geometry[i];
+    const d = haversineMeters(lat, lng, gLat, gLng);
+    if (d < minDist) {
+      minDist = d;
+      nearest = [gLat, gLng];
+    }
+  }
+  return { distanceMeters: Math.round(minDist), nearestPoint: nearest };
+}
+
+export const RoutePlanner: React.FC<RoutePlannerProps> = ({
+  primaryContact,
+  onTriggerDeviationAlert,
+}) => {
   const [sourceQuery, setSourceQuery] = useState('MG Road Metro, Bengaluru');
   const [destQuery, setDestQuery] = useState('Koramangala, Bengaluru');
   const [sourceCoords, setSourceCoords] = useState<{ lat: number; lng: number; label: string }>({
@@ -30,9 +74,59 @@ export const RoutePlanner: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Ride Guard (Uber / Auto / 2-Wheeler Off-Route Deviation Monitor)
+  const [rideMode, setRideMode] = useState<RideMode>('Uber / Cab');
+  const [liveGuardActive, setLiveGuardActive] = useState(false);
+  const [trackerPos, setTrackerPos] = useState<{ lat: number; lng: number; source: 'GPS' | 'DEMO' } | null>(null);
+  const [deviationStatus, setDeviationStatus] = useState<{
+    isOffRoute: boolean;
+    distanceMeters: number;
+    nearestPoint: [number, number];
+  } | null>(null);
+
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
+
+  const selectedRoute = routeResult?.routes.find((r) => r.id === selectedRouteId) || routeResult?.routes[0];
+
+  // Recompute deviation whenever trackerPos or selectedRoute changes
+  useEffect(() => {
+    if (!trackerPos || !selectedRoute?.geometry || selectedRoute.geometry.length === 0) {
+      setDeviationStatus(null);
+      return;
+    }
+    const { distanceMeters, nearestPoint } = distanceToRouteMeters(
+      trackerPos.lat,
+      trackerPos.lng,
+      selectedRoute.geometry
+    );
+    setDeviationStatus({
+      isOffRoute: distanceMeters > DEVIATION_THRESHOLD_METERS,
+      distanceMeters,
+      nearestPoint,
+    });
+  }, [trackerPos, selectedRoute]);
+
+  // Live browser GPS watch when Live Guard is active
+  useEffect(() => {
+    if (!liveGuardActive || !('geolocation' in navigator)) return;
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        setTrackerPos({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          source: 'GPS',
+        });
+      },
+      () => {
+        setError('Unable to read live GPS. Use the "Simulate Off-Route" example below to test.');
+        setLiveGuardActive(false);
+      },
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 8000 }
+    );
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [liveGuardActive]);
 
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
@@ -88,9 +182,65 @@ export const RoutePlanner: React.FC = () => {
         latLngs.forEach((pt) => bounds.extend(pt));
       });
 
+      // Render live / simulated vehicle marker & off-route deviation line
+      if (trackerPos) {
+        const isOff = deviationStatus?.isOffRoute ?? false;
+        const vehicleMarker = L.circleMarker([trackerPos.lat, trackerPos.lng], {
+          radius: 9,
+          color: '#ffffff',
+          weight: 3,
+          fillColor: isOff ? '#ef4444' : '#10b981',
+          fillOpacity: 1,
+        }).bindPopup(
+          isOff
+            ? `<strong>⚠️ OFF-ROUTE (${rideMode})</strong><br/>${deviationStatus?.distanceMeters}m away from safest route`
+            : `<strong>✅ On Safest Route (${rideMode})</strong><br/>${deviationStatus?.distanceMeters ?? 0}m from path`
+        );
+        vehicleMarker.addTo(group);
+        bounds.extend([trackerPos.lat, trackerPos.lng]);
+
+        if (isOff && deviationStatus) {
+          L.polyline(
+            [
+              [trackerPos.lat, trackerPos.lng],
+              deviationStatus.nearestPoint,
+            ],
+            {
+              color: '#ef4444',
+              weight: 3,
+              dashArray: '6, 6',
+              opacity: 0.9,
+            }
+          ).addTo(group);
+        }
+      }
+
       mapRef.current.fitBounds(bounds, { padding: [32, 32] });
     }
-  }, [sourceCoords, destCoords, routeResult, selectedRouteId]);
+  }, [sourceCoords, destCoords, routeResult, selectedRouteId, trackerPos, deviationStatus, rideMode]);
+
+  const handleSimulateOnRoute = () => {
+    setLiveGuardActive(false);
+    if (!selectedRoute?.geometry || selectedRoute.geometry.length === 0) return;
+    const midIdx = Math.floor(selectedRoute.geometry.length / 2);
+    const [lng, lat] = selectedRoute.geometry[midIdx];
+    setTrackerPos({ lat, lng, source: 'DEMO' });
+  };
+
+  const handleSimulateOffRoute = () => {
+    setLiveGuardActive(false);
+    if (!selectedRoute?.geometry || selectedRoute.geometry.length === 0) return;
+    const midIdx = Math.floor(selectedRoute.geometry.length / 2);
+    const [lng, lat] = selectedRoute.geometry[midIdx];
+    // Offset ~450m east/north off the selected safest route
+    setTrackerPos({ lat: lat + 0.0032, lng: lng + 0.0032, source: 'DEMO' });
+  };
+
+  const handleResetGuard = () => {
+    setLiveGuardActive(false);
+    setTrackerPos(null);
+    setDeviationStatus(null);
+  };
 
   const handleSearchSource = async () => {
     if (sourceQuery.trim().length < 2) return;
@@ -298,6 +448,166 @@ export const RoutePlanner: React.FC = () => {
               <span>Live Route Comparison Map</span>
             </div>
             <div ref={mapContainerRef} className="map-wrapper" />
+          </div>
+
+          {/* Ride Guard: Uber / Auto / 2-Wheeler Off-Route Deviation Alert */}
+          <div
+            className="card"
+            style={{
+              border: deviationStatus?.isOffRoute
+                ? '2px solid #ef4444'
+                : '1px solid var(--border)',
+              background: deviationStatus?.isOffRoute ? '#fef2f2' : '#ffffff',
+            }}
+          >
+            <div className="card-title" style={{ justifyContent: 'space-between' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <Car size={19} color={deviationStatus?.isOffRoute ? '#dc2626' : '#7c3aed'} />
+                <span>Ride Guard — Off-Route Deviation Alert</span>
+              </span>
+              {deviationStatus && (
+                <span
+                  className={`status-badge ${deviationStatus.isOffRoute ? 'escalated' : 'resolved'}`}
+                  style={{ fontSize: '0.72rem', padding: '3px 8px' }}
+                >
+                  {deviationStatus.isOffRoute
+                    ? `OFF-ROUTE (${deviationStatus.distanceMeters}m)`
+                    : `ON ROUTE (${deviationStatus.distanceMeters}m)`}
+                </span>
+              )}
+            </div>
+
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginBottom: 12 }}>
+              Monitors your <strong>Uber, Auto, or 2-Wheeler</strong> against the selected safest path.
+              If the vehicle goes more than <strong>{DEVIATION_THRESHOLD_METERS}m</strong> off-route, Sathi warns you and notifies{' '}
+              <strong>{primaryContact?.name || 'your emergency contact'}</strong>.
+            </p>
+
+            {/* Ride Mode Selector */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+              {(['Uber / Cab', 'Auto Rickshaw', '2-Wheeler / Bike', 'Walking'] as RideMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setRideMode(mode)}
+                  className={rideMode === mode ? 'btn btn-primary' : 'btn btn-outline'}
+                  style={{ padding: '6px 12px', fontSize: '0.78rem' }}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+
+            {/* Guard Controls + Exam/Demo Simulator */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+              <button
+                type="button"
+                className={liveGuardActive ? 'btn btn-danger' : 'btn btn-safe'}
+                style={{ padding: '8px 12px', fontSize: '0.82rem' }}
+                onClick={() => setLiveGuardActive((prev) => !prev)}
+                disabled={!selectedRoute}
+              >
+                <Radio size={15} />
+                <span>{liveGuardActive ? 'Stop Live GPS Guard' : 'Start Live GPS Guard'}</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-outline"
+                style={{ padding: '8px 12px', fontSize: '0.82rem' }}
+                onClick={handleSimulateOnRoute}
+                disabled={!selectedRoute}
+              >
+                <span>Demo: Stay On Route</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-danger"
+                style={{ padding: '8px 12px', fontSize: '0.82rem' }}
+                onClick={handleSimulateOffRoute}
+                disabled={!selectedRoute}
+              >
+                <ShieldAlert size={15} />
+                <span>Demo: Simulate Off-Route</span>
+              </button>
+
+              {trackerPos && (
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  style={{ padding: '8px 10px', fontSize: '0.82rem' }}
+                  onClick={handleResetGuard}
+                  title="Reset Guard"
+                >
+                  <RotateCcw size={15} />
+                </button>
+              )}
+            </div>
+
+            {/* Off-Route Alert Banner & Guardian Message */}
+            {deviationStatus?.isOffRoute && trackerPos && (
+              <div
+                style={{
+                  padding: 14,
+                  borderRadius: 10,
+                  background: '#fee2e2',
+                  border: '1px solid #ef4444',
+                  color: '#991b1b',
+                  fontSize: '0.85rem',
+                }}
+              >
+                <div style={{ fontWeight: 700, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <ShieldAlert size={17} />
+                  <span>
+                    Warning: Your {rideMode} is changing from your selected safest route ({deviationStatus.distanceMeters}m off-path)!
+                  </span>
+                </div>
+                <div
+                  style={{
+                    background: '#ffffff',
+                    borderRadius: 8,
+                    padding: 10,
+                    fontSize: '0.8rem',
+                    color: '#1e293b',
+                    border: '1px solid #fecaca',
+                    marginBottom: 10,
+                  }}
+                >
+                  <strong>Alert Message to {primaryContact?.name || 'Trusted Contact'} ({primaryContact?.phone || '+91 9545696585'}):</strong>
+                  <div style={{ marginTop: 4 }}>
+                    &ldquo;ALERT: Priya Sharma&apos;s {rideMode} has deviated {deviationStatus.distanceMeters}m off the selected safest route ({selectedRoute?.name}) near {trackerPos.lat.toFixed(5)}, {trackerPos.lng.toFixed(5)}. Please check in immediately!&rdquo;
+                  </div>
+                </div>
+                {onTriggerDeviationAlert && (
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    style={{ width: '100%' }}
+                    onClick={onTriggerDeviationAlert}
+                  >
+                    <PhoneCall size={16} />
+                    <span>Trigger Immediate AI Call + SMS + WhatsApp Alert</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {deviationStatus && !deviationStatus.isOffRoute && (
+              <div
+                style={{
+                  padding: 10,
+                  borderRadius: 8,
+                  background: '#ecfdf5',
+                  border: '1px solid #10b981',
+                  color: '#065f46',
+                  fontSize: '0.83rem',
+                  fontWeight: 600,
+                }}
+              >
+                ✅ Your {rideMode} is following the selected safest route ({deviationStatus.distanceMeters}m from path).
+              </div>
+            )}
           </div>
         </div>
 
